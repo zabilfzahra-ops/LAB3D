@@ -176,6 +176,11 @@
     .badge-new { position: absolute; top: 10px; right: 10px; background: #22c55e; color: #052e16; font-size: .65rem; font-weight: 800; padding: 3px 8px; border-radius: 10px; }
     .badge-done { position: absolute; top: 10px; left: 10px; background: #facc15; color: #422006; font-size: .65rem; font-weight: 800; padding: 3px 8px; border-radius: 10px; }
     .card-item { position: relative; }
+    .obs-table { margin-top: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 8px; }
+    .obs-title { font-size: .78rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px; }
+    .obs-table table { width: 100%; border-collapse: collapse; font-size: .72rem; }
+    .obs-table th { text-align: left; color: var(--text-muted); font-weight: 600; padding: 3px 4px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .obs-table td { padding: 4px; border-bottom: 1px solid rgba(255,255,255,.05); }
     .card-item .exp-ar { font-family: 'Cairo', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 2px; }
     .card-item.soon { cursor: default; opacity: .55; border-style: dashed; }
     .card-item.soon:hover { transform: none; border-color: rgba(255,255,255,0.08); box-shadow: none; }
@@ -364,6 +369,8 @@
 
   <script src="js/lab-decor.js"></script>
   <script src="js/plantation.js"></script>
+  <script src="js/lab-kit.js"></script>
+  <script src="js/experiments-primaire.js"></script>
   <script>
     // PROGRAMME OFFICIEL ET RÉSULTATS 3D SPÉCIFIQUES ASSOCIÉS À CHAQUE EXPÉTRIENCE
     const curriculumData = {
@@ -373,18 +380,23 @@
         { id: 'haricot', name: '1AP : Graine de haricot 🌱', notion: 'Besoins des plantes', desc: 'Planter la graine de haricot dans le coton humide.', steps: ['Placer le gobelet et le coton', 'Ajouter la graine de haricot', 'Vaporiser l’eau (Résultat : Germination et feuilles)'], asset: 'cup_bean' },
       ],
       '2AP': [
+        { id: 'flotte', engine: 'kit', isNew: true, icon: '🛟', name: '2AP : يطفو أم يغوص؟ – Flotte ou coule ?', nameAr: 'يطفو أم يغوص؟', nameFr: 'Flotte ou coule ?', notion: 'Propriétés de la matière', desc: 'Lâche 6 objets dans l’eau, remplis la bouteille, transforme la pâte en barque.', steps: [] },
         { id: 'sel', name: '2AP : Eau et Sel 🧂', notion: 'Dissolution', desc: 'Mélanger l’eau et le sel dans le bécher.', steps: ['Verser le sel dans l’eau', 'Mélanger et observer la dissolution'], asset: 'beaker_salt' },
       ],
       '3AP': [
+        { id: 'melanges', engine: 'kit', isNew: true, icon: '🧂', name: '3AP : الخلائط والترشيح – Mélanges et filtration', nameAr: 'الخلائط والترشيح', nameFr: 'Mélanges, décantation, filtration', notion: 'Mélanges et séparation', desc: 'Sel et sable dans l’eau, décantation puis filtration avec un entonnoir.', steps: [] },
         { id: 'volcan', name: '3AP : Le Volcan 🌋', notion: 'Réaction chimique', desc: 'Bicarbonate et vinaigre.', steps: ['Ajouter le bicarbonate de soude', 'Verser le vinaigre rouge (Résultat : Éruption de mousse)'], asset: 'volcan' },
       ],
       '4AP': [
+        { id: 'conducteur', engine: 'kit', isNew: true, icon: '🔌', name: '4AP : موصل أم عازل؟ – Conducteur ou isolant ?', nameAr: 'موصل أم عازل؟', nameFr: 'Conducteur ou isolant ?', notion: 'Électricité et matériaux', desc: 'Place 6 objets entre les pinces du circuit : la lampe s’allume‑t‑elle ?', steps: [] },
         { id: 'circuit', name: '4AP : Circuit Électrique 💡', notion: 'Électricité', desc: 'Connecter pile et ampoule.', steps: ['Relier les fils électriques', 'Fermer l’interrupteur (Résultat : Ampoule allumée)'], asset: 'circuit' },
       ],
       '5AP': [
+        { id: 'dissolution', engine: 'kit', isNew: true, icon: '🍬', name: '5AP : الذوبان – La dissolution', nameAr: 'الذوبان', nameFr: 'La dissolution du sucre', notion: 'Dissolution et mélanges', desc: 'Eau froide, tiède, chaude, cuillère et sucre en poudre : qu’est‑ce qui va le plus vite ?', steps: [] },
         { id: 'filtre', name: '5AP : Filtre à eau 🚰', notion: 'Filtration', desc: 'Sable, gravier et charbon.', steps: ['Installer les couches de filtration', 'Verser l’eau sale (Résultat : Eau claire récupérée)'], asset: 'filter' },
       ],
       '6AP': [
+        { id: 'bougie', engine: 'kit', isNew: true, icon: '🕯️', name: '6AP : مكونات الهواء – La composition de l’air', nameAr: 'مكونات الهواء', nameFr: 'La bougie sous le bocal', notion: 'Air et combustion', desc: 'Allume la bougie, couvre‑la avec le bocal et mesure la montée de l’eau.', steps: [] },
         { id: 'serre', name: '6AP : Mini-serre 🌿', notion: 'Effet de serre', desc: 'Bouteille transparente.', steps: ['Installer la mini-serre', 'Observer la condensation solaire (Résultat)'], asset: 'greenhouse' }
       ],
       'Collège': [
@@ -413,12 +425,12 @@
 
     // Expériences proposées (en attente de validation), affichées « Bientôt »
     const upcomingExperiments = {
-      '1AP': [ ['ماذا تحتاج النبتة؟', 'Ce dont la plante a besoin'], ['الدفع والجذب', 'Pousser et tirer un objet'] ],
-      '2AP': [ ['صلب أم سائل؟', 'Solide ou liquide ?'], ['دورة حياة الفاصوليا', 'Cycle de vie du haricot'] ],
-      '3AP': [ ['الهواء موجود', "L'air existe (seringue, bouteille)"], ['الخلائط والترشيح', 'Mélanges, décantation, filtration'], ['المغناطيس', 'Les aimants et la boussole'] ],
-      '4AP': [ ['موصل أم عازل؟', 'Conducteur ou isolant ?'], ['انتقال الحرارة', 'Transfert de chaleur'] ],
-      '5AP': [ ['الذوبان', 'La dissolution'], ['تحليل الضوء', 'Décomposer la lumière (prisme)'], ['التوازن', "L'équilibre"] ],
-      '6AP': [ ['مكونات الهواء', "Composition de l'air (bougie)"], ['مثلث الاحتراق', 'Le triangle du feu'], ['قانون الرافعة', 'La loi du levier'] ]
+      '1AP': [ ['ماذا تحتاج النبتة؟', 'Ce dont la plante a besoin'], ['الدفع والجذب', 'Pousser et tirer'] ],
+      '2AP': [ ['ذوبان الثلج', 'Faire fondre un glaçon'], ['أشعل المصباح', 'Allumer une lampe'] ],
+      '3AP': [ ['الهواء موجود', "L'air existe"], ['المغناطيس', 'Les aimants et la boussole'], ['الظل والضوء', 'Transparent, opaque et ombres'] ],
+      '4AP': [ ['انتقال الحرارة', 'Transfert de chaleur'], ['القوة والحركة', 'Plan incliné et petite voiture'] ],
+      '5AP': [ ['تحليل الضوء', 'Décomposer la lumière'], ['التوازن', "L'équilibre"] ],
+      '6AP': [ ['مثلث الاحتراق', 'Le triangle du feu'], ['الهواء يتمدد', "L'air se dilate"], ['قانون الرافعة', 'La loi du levier'] ]
     };
 
     let currentLevelKey = null;
@@ -536,6 +548,7 @@
         animationFrameId = null;
       }
       if (viewId !== 'lab-view' && window.PlantationLab) PlantationLab.stop();
+      if (viewId !== 'lab-view' && window.LabKit) LabKit.stop();
       if (viewId === 'levels-view') renderPrimaryLevels();
       const currentActive = document.querySelector('.view.active');
       if (currentActive && currentActive.id === viewId) return;
@@ -563,7 +576,7 @@
           <div class="card-item" onclick="startLabExperiment('${exp.id}')">
             ${exp.isNew ? '<span class="badge-new">3D interactif</span>' : ''}
             ${done ? '<span class="badge-done">✓ Réussie</span>' : ''}
-            <div class="card-icon">${exp.engine ? '🪴' : '🧪'}</div>
+            <div class="card-icon">${exp.icon || (exp.engine ? '🪴' : '🧪')}</div>
             ${exp.nameAr ? `<div class="exp-ar" dir="rtl">${exp.nameAr}</div><h3>${exp.nameFr}</h3>` : `<h3>${exp.name}</h3>`}
             <p><b>Notion :</b> ${exp.notion}</p>
             <p style="margin-top: 4px; color: var(--accent-cyan); font-size: 0.75rem;">${exp.desc}</p>
@@ -626,6 +639,7 @@
 
     function disposeLab() {
       if (window.PlantationLab) PlantationLab.stop();
+      if (window.LabKit) LabKit.stop();
       if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
       const container = document.getElementById('canvas-container');
       if (container) container.removeEventListener('pointerdown', onTableObjectClick);
@@ -682,7 +696,13 @@
       gltfLoader = new THREE.GLTFLoader();
       labClock = new THREE.Clock();
 
-      if (currentExpData.engine === 'plantation') {
+      if (currentExpData.engine === 'kit' && window.LabKit && LabKit.has(currentExpData.id)) {
+        document.getElementById('steps-container').innerHTML = '';
+        LabKit.start({
+          scene, camera, renderer, controls, container, decor: labDecor,
+          onFrame: fn => labFrameHooks.push(fn)
+        }, currentExpData.id);
+      } else if (currentExpData.engine === 'plantation') {
         document.getElementById('steps-container').innerHTML = '';
         PlantationLab.start({
           scene, camera, renderer, controls, container, decor: labDecor,
@@ -716,6 +736,7 @@
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
       if (window.PlantationLab) PlantationLab.onResize();
+      if (window.LabKit) LabKit.onResize();
     }
 
     function loadSpecificExperimentEquipment() {
