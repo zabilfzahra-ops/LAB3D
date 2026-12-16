@@ -10,6 +10,7 @@
   const E = window.LabExperiments = window.LabExperiments || {};
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const pick = (api, land, port) => (api.portrait ? port : land);
+  const KM = window.KitModels;
 
   /* ================================================================== */
   /* 2AP — Flotte ou coule ?                                            */
@@ -30,51 +31,15 @@
       const W = api.portrait ? 1.5 : 1.9, D = 0.95, H = 0.75;
       s.waterY = TABLE_Y + 0.55; s.floorY = TABLE_Y + 0.04; s.W = W;
 
-      // Bac transparent
-      const tank = new THREE.Group();
-      const glass = M.glass({ opacity: 0.22 });
-      const walls = [[W, H, 0.03, 0, D / 2], [W, H, 0.03, 0, -D / 2], [0.03, H, D, W / 2, 0], [0.03, H, D, -W / 2, 0]];
-      walls.forEach(w => { const m = new THREE.Mesh(new THREE.BoxGeometry(w[0], w[1], w[2]), glass); m.position.set(w[3], H / 2, w[4]); tank.add(m); });
-      const base = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), M.std(0xcbd5e1)); base.position.y = 0.02; tank.add(base);
-      const water = new THREE.Mesh(new THREE.BoxGeometry(W - 0.04, 0.51, D - 0.04), M.liquid(0x60a5fa, 0.45));
-      water.position.y = 0.04 + 0.255; water.renderOrder = 1; tank.add(water);
-      const surf = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, D - 0.04), M.liquid(0x93c5fd, 0.5));
-      surf.rotation.x = -Math.PI / 2; surf.position.y = 0.55; tank.add(surf);
+      // Aquarium
+      const tank = KM.tank(W, D, H, 0.55);
       tank.add(api.proxy(Math.max(W, D) / 2, H, H / 2));
       tank.position.copy(api.at([0, pick(api, 0.15, 0.35)]));
       api.target(tank, 'tank', { radius: W / 2 + 0.1 });
-      s.tank = tank;
+      s.tank = tank; s.surf = tank.userData.surf;
 
       // Objets à tester (origine = bas de l'objet)
-      const mk = {
-        cork() { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.2, 24), new THREE.MeshStandardMaterial({ map: Tex.soil().map, color: 0xf0c890, bumpMap: Tex.soil().bump, bumpScale: 0.01, roughness: 1 })); m.position.y = 0.1; g.add(m); return g; },
-        key() {
-          const g = new THREE.Group(); const mt = M.metal(0xd4a017);
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 10, 20), mt); ring.rotation.x = Math.PI / 2; ring.position.set(-0.12, 0.022, 0);
-          const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.03, 0.04), mt); shaft.position.set(0.05, 0.022, 0);
-          const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.06), mt); t1.position.set(0.12, 0.022, 0.04);
-          const t2 = t1.clone(); t2.position.x = 0.07; g.add(ring, shaft, t1, t2); return g;
-        },
-        apple() {
-          const g = new THREE.Group(); const a = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 16), M.std(0xdc2626, { roughness: 0.35 }));
-          a.scale.y = 0.9; a.position.y = 0.12; const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.07, 6), M.std(0x5b3a1a)); st.position.y = 0.26;
-          const lf = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 6), M.std(0x16a34a)); lf.scale.set(1.4, 0.3, 0.7); lf.position.set(0.04, 0.27, 0); g.add(a, st, lf); return g;
-        },
-        stone() { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), M.std(0x78716c, { roughness: 1 })); m.scale.set(1.2, 0.8, 1); m.position.y = 0.09; g.add(m); return g; },
-        bottle() {
-          const g = new THREE.Group();
-          const pts = [[0, 0], [0.1, 0], [0.1, 0.32], [0.05, 0.4], [0.04, 0.44], [0, 0.44]].map(p => new THREE.Vector2(p[0], p[1]));
-          const b = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), M.glass({ color: 0xbfe3ff, opacity: 0.4 }));
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 16), M.std(0x2563eb)); cap.position.y = 0.46;
-          const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.093, 0.3, 20), M.liquid(0x3b82f6, 0.6)); fill.position.y = 0.16; fill.visible = false;
-          g.add(fill, b, cap); g.userData.fill = fill; return g;
-        },
-        clay() {
-          const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), M.std(0xf97316, { roughness: 0.8 })); m.position.y = 0.11;
-          const boat = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.std(0xf97316, { roughness: 0.8, side: THREE.DoubleSide }));
-          boat.scale.set(1.3, 0.45, 0.8); boat.position.y = 0.1; boat.visible = false; g.add(m, boat); g.userData.ball = m; g.userData.boat = boat; return g;
-        }
-      };
+      const mk = { cork: KM.cork, key: () => KM.key(), apple: KM.apple, stone: KM.stone, bottle: KM.bottle, clay: () => KM.clay('#8b5cf6') };
       const info = {
         cork: ['فلين', 'Bouchon', true, 0.25], key: ['مفتاح', 'Clé', false], apple: ['تفاحة', 'Pomme', true, 0.55],
         stone: ['حجر', 'Caillou', false], bottle: ['قارورة فارغة', 'Bouteille vide', true, 0.3], clay: ['كرة عجين', 'Boule de pâte', false]
@@ -92,18 +57,12 @@
       });
 
       // Cruche d'eau (pour remplir la bouteille)
-      const jug = new THREE.Group();
-      const jb = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.5, 28), M.glass({ opacity: 0.3 })); jb.position.y = 0.25;
-      const jw = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.38, 28), M.liquid(0x60a5fa, 0.55)); jw.position.y = 0.2;
-      const jh = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 16, Math.PI), M.glass({ opacity: 0.5 })); jh.rotation.z = -Math.PI / 2; jh.position.set(-0.22, 0.28, 0);
-      jug.add(jw, jb, jh, api.proxy(0.3, 0.6, 0.3));
+      const jug = KM.jug(); jug.add(api.proxy(0.3, 0.6, 0.3));
       jug.position.copy(api.at(pick(api, [0.65, 1.55], [-0.6, 1.6])));
       api.target(jug, 'jug', { radius: 0.45 });
 
       // Planche à modeler
-      const board = new THREE.Group();
-      const bm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.5), M.std(0x93c5fd, { roughness: 0.7 })); bm.position.y = 0.02;
-      board.add(bm, api.proxy(0.4, 0.2, 0.05));
+      const board = KM.board(0.7, 0.5); board.add(api.proxy(0.4, 0.2, 0.05));
       const lab = api.labelSprite('عجين · Pâte'); lab.position.set(0, 0.3, 0); lab.scale.set(0.6, 0.19, 1); board.add(lab);
       board.position.copy(api.at(pick(api, [-0.65, 1.55], [0.6, 1.6])));
       api.target(board, 'board', { radius: 0.45 });
@@ -179,6 +138,7 @@
           o.position.y = o.userData.floatY + Math.sin(t * 2 + i) * 0.012;
       });
       if (s.drops) s.drops.step(dt, 6);
+      if (s.surf) KM.ripple(s.surf, t);
     }
   };
 
@@ -238,25 +198,19 @@
       B.position.copy(api.at(P ? [0.15, -0.2] : [-0.3, -0.1])); api.target(B, 'B', { radius: 0.5, lift: 0.9 });
       const lb = api.labelSprite('2'); lb.scale.set(0.3, 0.1, 1); lb.position.y = 0.8; B.add(lb);
       // sédiment au fond de B
-      const sed = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 32), M.std(0xc2a36b, { roughness: 1 }));
+      const sed = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 32), M.std(0xffffff, { map: KM.T.sand(), roughness: 1 }));
       sed.geometry.translate(0, 0.5, 0); sed.position.y = 0.012; sed.scale.y = 0.001; sed.visible = false; B.add(sed);
       s.A = A; s.B = B; s.sed = sed;
 
       // Support + entonnoir + bécher de récupération
-      const stand = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.04, 0.5), M.std(0x334155)); base.position.y = 0.02;
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 10), M.metal()); rod.position.set(-0.25, 0.75, -0.15);
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.28, 8), M.metal()); arm.rotation.z = Math.PI / 2; arm.position.set(-0.12, 1.05, -0.15);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.015, 8, 24), M.metal()); ring.rotation.x = Math.PI / 2; ring.position.set(0, 1.05, 0);
-      const fpts = [[0.03, 0], [0.03, 0.22], [0.24, 0.55], [0.26, 0.57]].map(p => new THREE.Vector2(p[0], p[1]));
-      const funnel = new THREE.Mesh(new THREE.LatheGeometry(fpts, 32), M.glass({ opacity: 0.3 })); funnel.position.y = 0.55;
-      const paper = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.32, 24, 1, true), M.std(0xffffff, { side: THREE.DoubleSide, roughness: 0.9 }));
+      const stand = KM.standFunnel();
+      const paper = KM.filterCone();
       paper.rotation.x = Math.PI; paper.position.y = 0.55 + 0.4; paper.visible = false;
-      const mud = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 20), M.std(0xa8834c, { roughness: 1 })); mud.rotation.x = Math.PI; mud.position.y = 0.55 + 0.3; mud.visible = false;
+      const mud = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 20), M.std(0xb08a55, { map: KM.T.sand(), roughness: 1 })); mud.rotation.x = Math.PI; mud.position.y = 0.55 + 0.3; mud.visible = false;
       const cup = api.beaker({ r: 0.24, h: 0.45, level: 0, color: 0xa5d8ff, opacity: 0.4 }); cup.position.y = 0.04;
       cup.children.filter(c => c.userData.isProxy).forEach(c => cup.remove(c));
-      stand.add(base, rod, arm, ring, funnel, paper, mud, cup, api.proxy(0.4, 1.4, 0.7));
-      api.shadows(base);
+      stand.add(paper, mud, cup, api.proxy(0.4, 1.4, 0.7));
+      api.shadows(stand);
       stand.position.copy(api.at(P ? [1.3, -0.5] : [1.5, -0.4]));
       api.target(stand, 'funnel', { radius: 0.55 });
       s.paper = paper; s.mud = mud; s.cup = cup; s.stand = stand;
@@ -266,7 +220,7 @@
       const sand = api.productJar(0xd6b46f, 'رمل', 'SABLE', true); sand.position.copy(api.at(P ? [-0.45, 1.5] : [-1.4, 1.45])); api.tool(sand, 'sand');
       const sp = api.spoon(); sp.position.copy(api.at(P ? [0.5, 1.5] : [-0.3, 1.5])); sp.rotation.y = -0.4; api.tool(sp, 'spoon');
       const fp = new THREE.Group();
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), M.std(0xffffff, { side: THREE.DoubleSide, roughness: 0.9 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.01;
+      const disc = KM.filterDisc();
       const fl = api.labelSprite('ورق الترشيح · Filtre'); fl.scale.set(0.8, 0.25, 1); fl.position.y = 0.25;
       fp.add(disc, fl, api.proxy(0.3, 0.2, 0.05));
       fp.position.copy(api.at(P ? [1.35, 1.4] : [0.9, 1.45])); api.tool(fp, 'filter');
@@ -417,40 +371,22 @@
       const { M, TABLE_Y } = api, s = api.state;
       const P = api.portrait;
       const board = new THREE.Group();
-      const wood = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.2), M.std(0xc08a52, { roughness: 0.8 })); wood.position.y = 0.04; board.add(wood);
+      const wood = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.2), M.std(0xffffff, { map: KM.T.plywood(), roughness: 0.8 })); wood.position.y = 0.04; board.add(wood);
       // Piles
-      const bat = new THREE.Group();
-      [-0.14, 0.14].forEach(z => {
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.5, 24), M.std(0x1f2937, { metalness: 0.3 })); c.rotation.z = Math.PI / 2; c.position.set(0, 0.19, z);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.18, 24), M.std(0xf59e0b)); band.rotation.z = Math.PI / 2; band.position.set(0.12, 0.19, z);
-        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 12), M.metal()); tip.rotation.z = Math.PI / 2; tip.position.set(0.27, 0.19, z);
-        bat.add(c, band, tip);
-      });
-      bat.position.set(-0.6, 0, -0.25); board.add(bat);
-      // Ampoule
-      const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 20), M.std(0x334155)); socket.position.set(0.6, 0.15, -0.25);
-      const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 20), M.metal()); screw.position.set(0.6, 0.27, -0.25);
-      const bulbMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.05, emissive: 0x000000, depthWrite: false });
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), bulbMat); bulb.position.set(0.6, 0.45, -0.25);
-      const fil = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.006, 6, 16, Math.PI), M.std(0x57534e, { emissive: 0x000000 })); fil.position.set(0.6, 0.43, -0.25);
-      const light = new THREE.PointLight(0xffd166, 0, 3); light.position.set(0.6, 0.5, -0.25);
-      board.add(socket, screw, bulb, fil, light);
-      s.bulbMat = bulbMat; s.fil = fil; s.light = light;
+      const bat = KM.batteryHolder(); bat.position.set(-0.6, 0.08, -0.25); board.add(bat);
+      // Ampoule sur sa douille
+      const bulbG = KM.bulb(); bulbG.position.set(0.6, 0.08, -0.25); board.add(bulbG);
+      s.bulbMat = bulbG.userData.glassMat; s.fil = bulbG.userData.fil; s.light = bulbG.userData.light;
       // Fils
       const wire = (pts, color) => {
         const curve = new THREE.CatmullRomCurve3(pts.map(p => V3(...p)));
         return new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.018, 8), M.std(color, { roughness: 0.4 }));
       };
-      board.add(wire([[-0.33, 0.19, -0.14], [-0.1, 0.12, -0.1], [0.3, 0.1, -0.25], [0.5, 0.15, -0.25]], 0xdc2626));
-      board.add(wire([[-0.88, 0.19, -0.14], [-0.95, 0.1, 0.2], [-0.5, 0.1, 0.35], [-0.22, 0.1, 0.32]], 0x111827));
-      board.add(wire([[0.7, 0.15, -0.25], [0.9, 0.1, 0.1], [0.5, 0.1, 0.35], [0.22, 0.1, 0.32]], 0x111827));
+      board.add(wire([[-0.31, 0.24, -0.37], [-0.1, 0.14, -0.3], [0.3, 0.1, -0.2], [0.5, 0.12, -0.19]], 0xdc2626));
+      board.add(wire([[-0.89, 0.24, -0.13], [-0.98, 0.1, 0.2], [-0.5, 0.1, 0.36], [-0.32, 0.13, 0.32]], 0x111827));
+      board.add(wire([[0.7, 0.12, -0.19], [0.92, 0.1, 0.1], [0.55, 0.1, 0.36], [0.32, 0.13, 0.32]], 0x111827));
       // Pinces crocodile
-      const clip = (side) => {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.07), M.std(side < 0 ? 0xdc2626 : 0x111827)); g.add(body);
-        const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.06), M.metal()); jaw.position.set(-side * 0.11, 0, 0); g.add(jaw);
-        g.position.set(side * 0.24, 0.13, 0.32); return g;
-      };
+      const clip = (side) => { const g = KM.clip(side < 0 ? 0xdc2626 : 0x111827, -side); g.position.set(side * 0.24, 0.13, 0.32); return g; };
       s.clipL = clip(-1); s.clipR = clip(1); board.add(s.clipL, s.clipR);
       board.add(api.proxy(0.4, 0.3, 0.15));
       const gap = new THREE.Group(); gap.add(api.proxy(0.35, 0.3, 0.15)); gap.position.set(0, 0, 0.32); board.add(gap);
@@ -460,14 +396,7 @@
       api.target(gap, 'gap', { radius: 0.55 });
       s.board = board;
 
-      const mk = {
-        key: () => { const g = new THREE.Group(); const mt = M.metal(0xd4a017); const r = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), mt); r.rotation.x = Math.PI / 2; r.position.x = -0.12; const sh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.04), mt); sh.position.x = 0.05; g.add(r, sh); g.position.y = 0.02; return g; },
-        pencil: () => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 6), M.std(0xfacc15)); b.rotation.z = Math.PI / 2; const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 6), M.std(0xf5d0a9)); tip.rotation.z = -Math.PI / 2; tip.position.x = 0.26; const lead = new THREE.Mesh(new THREE.ConeGeometry(0.01, 0.03, 6), M.std(0x374151)); lead.rotation.z = -Math.PI / 2; lead.position.x = 0.31; g.add(b, tip, lead); g.position.y = 0.03; return g; },
-        eraser: () => { const g = new THREE.Group(); const e = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.1), M.std(0xf9a8d4, { roughness: 0.9 })); e.position.y = 0.03; g.add(e); return g; },
-        ruler: () => { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.012, 0.09), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })); r.position.y = 0.006; g.add(r); return g; },
-        coin: () => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 28), M.metal(0xc0c0c0)); c.position.y = 0.008; g.add(c); return g; },
-        wood: () => { const g = new THREE.Group(); const w = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.04), new THREE.MeshStandardMaterial({ map: Tex.wood().map, roughness: 0.6 })); w.position.y = 0.015; g.add(w); return g; }
-      };
+      const mk = { key: () => KM.key(0.85), pencil: KM.pencil, eraser: KM.eraser, ruler: KM.ruler, coin: KM.coin, wood: KM.stick };
       s.info = { key: ['مفتاح', 'Clé en métal', true], pencil: ['قلم رصاص (الرأس)', 'Mine de crayon', true], eraser: ['ممحاة', 'Gomme', false], ruler: ['مسطرة بلاستيكية', 'Règle en plastique', false], coin: ['قطعة نقدية', 'Pièce de monnaie', true], wood: ['عود خشبي', 'Bâton en bois', false] };
       const spots = P ? { key: [-1.3, 1.0], pencil: [-0.45, 1.15], eraser: [0.45, 1.15], ruler: [1.3, 1.0], coin: [-0.8, 1.75], wood: [0.8, 1.75] }
         : { key: [-1.6, 0.0], pencil: [-1.7, 0.8], eraser: [-1.0, 1.35], ruler: [1.6, 0.0], coin: [1.7, 0.8], wood: [1.0, 1.35] };
@@ -555,18 +484,17 @@
       const xs = P ? [-1.05, 0, 1.05] : [-1.4, 0, 1.4];
       s.glasses = {};
       temps.forEach((tp, i) => {
-        const b = api.beaker({ r: 0.3, h: 0.62, level: 0.7, color: tp[3], opacity: 0.4 });
+        const b = KM.tumbler({ r: 0.3, h: 0.66, color: tp[3], opacity: 0.4 });
+        b.add(api.proxy(0.42, 0.75, 0.35)); api.setLevel(b, 0.72);
+        const th = KM.thermometer([0.15, 0.55, 0.95][i], [0x2563eb, 0x0d9488, 0xdc2626][i]); th.position.set(0.18, 0.08, -0.08); b.add(th);
         b.position.copy(api.at([xs[i], -0.2]));
         const lab = api.labelSprite(`${tp[1]} · ${tp[2]}`, i === 0 ? 'rgba(2,132,199,.9)' : i === 1 ? 'rgba(13,148,136,.9)' : 'rgba(220,38,38,.9)');
-        lab.position.y = 0.95; lab.scale.set(0.95, 0.3, 1); b.add(lab);
+        lab.position.y = i === 1 ? 1.2 : 0.95; lab.scale.set(0.95, 0.22, 1); b.add(lab);
         api.target(b, tp[0], { radius: 0.48 });
         s.glasses[tp[0]] = { b, time: tp[4], name: [tp[1], tp[2]] };
       });
       // boîte de sucres
-      const box = new THREE.Group();
-      const bx = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.35), M.std(0x2563eb)); bx.position.y = 0.11;
-      for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), M.std(0xffffff, { roughness: 0.9 })); c.position.set(-0.15 + (i % 3) * 0.15, 0.25, i < 3 ? -0.07 : 0.07); box.add(c); }
-      box.add(bx, api.proxy(0.32, 0.35, 0.15));
+      const box = KM.sugarBox(); box.add(api.proxy(0.32, 0.35, 0.15));
       const bl = api.labelSprite('قطع السكر · Sucres'); bl.scale.set(0.8, 0.25, 1); bl.position.y = 0.55; box.add(bl);
       api.shadows(box); box.position.copy(api.at(P ? [-1.1, 1.35] : [-1.9, 1.0])); api.tool(box, 'cube');
       const powder = api.productJar(0xffffff, 'سكر مسحوق', 'POUDRE'); powder.position.copy(api.at(P ? [0, 1.5] : [-0.8, 1.45])); api.tool(powder, 'powder');
@@ -663,13 +591,13 @@
   function dropCube(api, tool, g, tid, total, label, stir) {
     const s = api.state;
     const tp = g.b.position;
-    const cube = new THREE.Mesh(s.cubeGeo, s.cubeMat);
+    const cube = KM.sugarCube(0.11);
     cube.position.set(tp.x, api.TABLE_Y + 0.95, tp.z); cube.visible = false; api.root.add(cube);
     api.busy(true);
     api.tl({ onComplete: () => { api.busy(false); api.returnHome(tool); s.active.push({ glass: tid, label, sim: 0, total, rate: 1, mesh: cube, stir }); api.refreshUI(); } })
       .to(tool.position, { x: tp.x, z: tp.z, y: api.TABLE_Y + 1.0, duration: 0.35 })
       .add(() => { cube.visible = true; })
-      .to(cube.position, { y: api.TABLE_Y + 0.07, duration: 0.7, ease: 'power2.in' })
+      .to(cube.position, { y: api.TABLE_Y + 0.13, duration: 0.7, ease: 'power2.in' })
       .to(cube.rotation, { y: 0.6, z: 0.2, duration: 0.7 }, '<');
   }
 
@@ -715,17 +643,13 @@
       const P = api.portrait;
       // Cuvette d'eau colorée
       const basin = new THREE.Group();
-      const pts = [[0, 0], [0.75, 0], [0.82, 0.22], [0.86, 0.24], [0.84, 0.25], [0.78, 0.04], [0, 0.04]].map(p => new THREE.Vector2(p[0], p[1]));
-      const bw = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), M.std(0xe2e8f0, { roughness: 0.3, side: THREE.DoubleSide }));
-      const water = new THREE.Mesh(new THREE.CylinderGeometry(0.79, 0.76, 0.12, 48), M.liquid(0x3b82f6, 0.55)); water.position.y = 0.1;
-      const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.18, 24), M.std(0x94a3b8)); holder.position.y = 0.09;
-      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.36, 24), new THREE.MeshPhysicalMaterial({ map: Tex.wax().map, roughness: 0.45 })); candle.position.y = 0.36;
-      const wick = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), M.std(0x111827)); wick.position.y = 0.56;
-      const flame = new THREE.Group();
-      const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffa500, transparent: true, opacity: 0.95 })); f1.scale.set(1, 2.2, 1);
-      const f2 = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff7cc })); f2.scale.set(1, 1.8, 1); f2.position.y = -0.01;
-      flame.add(f1, f2); flame.position.y = 0.63; flame.visible = false;
-      const fl = new THREE.PointLight(0xffa64d, 0, 3); fl.position.y = 0.7;
+      const bw = KM.dish(0.85);
+      const water = new THREE.Mesh(new THREE.CylinderGeometry(0.79, 0.76, 0.12, 48), M.liquid(0x3b82f6, 0.5)); water.position.y = 0.1;
+      const holder = KM.lathe([[0.0001, 0.04], [0.14, 0.04], [0.15, 0.06], [0.16, 0.12], [0.13, 0.12], [0.12, 0.17], [0.075, 0.17], [0.075, 0.18], [0.0001, 0.18]], 32, M.metal(0xd6d3d1));
+      const candle = KM.candle(); candle.position.y = 0.18;
+      const wick = new THREE.Group();
+      const flame = KM.flame(); flame.position.set(0.006, 0.18 + 0.36, 0); flame.visible = false;
+      const fl = new THREE.PointLight(0xffa64d, 0, 3); fl.position.y = 0.68;
       basin.add(bw, water, holder, candle, wick, flame, fl, api.proxy(0.85, 0.8, 0.35));
       api.shadows(basin);
       basin.position.copy(api.at([0, P ? 0.1 : 0]));
@@ -733,28 +657,22 @@
       s.flame = flame; s.flameLight = fl; s.basin = basin;
 
       // Bocal gradué (retourné)
-      const jar = new THREE.Group();
       const JH = 0.95, JR = 0.32;
-      const jw = new THREE.Mesh(new THREE.CylinderGeometry(JR, JR, JH, 40, 1, true), M.glass({ opacity: 0.25 })); jw.position.y = JH / 2;
-      const top = new THREE.Mesh(new THREE.CircleGeometry(JR, 40), M.glass({ opacity: 0.35 })); top.rotation.x = Math.PI / 2; top.position.y = JH;
-      const inner = new THREE.Mesh(new THREE.CylinderGeometry(JR - 0.01, JR - 0.01, 1, 40), M.liquid(0x3b82f6, 0.6)); inner.geometry.translate(0, 0.5, 0); inner.scale.y = 0.001; inner.visible = false;
-      jar.add(inner, jw, top);
-      for (let i = 1; i <= 4; i++) { const mk = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.01, 0.01), M.std(0xdc2626)); mk.position.set(0, JH * i / 5, JR + 0.005); jar.add(mk); }
+      const jar = KM.jar(JR, JH);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(JR - 0.025, JR - 0.025, 1, 40), M.liquid(0x3b82f6, 0.55)); inner.geometry.translate(0, 0.5, 0); inner.scale.y = 0.001; inner.visible = false;
+      jar.add(inner);
       jar.add(api.proxy(JR + 0.1, JH, JH / 2));
       jar.position.copy(api.at(P ? [1.15, 1.35] : [1.5, 0.7]));
       api.tool(jar, 'jar', { lift: 0.95 });
       s.jar = jar; s.inner = inner; s.JH = JH;
 
       // Briquet long
-      const lighter = new THREE.Group();
-      const lb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.09), M.std(0xdc2626)); lb.position.set(-0.12, 0.05, 0);
-      const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 10), M.metal()); ln.rotation.z = Math.PI / 2; ln.position.set(0.18, 0.05, 0);
-      lighter.add(lb, ln, api.proxy(0.25, 0.2, 0.06, 2));
+      const lighter = KM.lighter(); lighter.add(api.proxy(0.25, 0.2, 0.06, 2));
       api.shadows(lighter);
       lighter.position.copy(api.at(P ? [-1.15, 1.4] : [-1.4, 0.8]));
       api.tool(lighter, 'lighter');
-      s.smoke = api.particles(40, 0x9ca3af, 0.03);
-      s.smoke.mat.transparent = true; s.smoke.mat.opacity = 0.5;
+      s.smoke = api.particles(40, 0xd1d5db, 0.016);
+      s.smoke.mat.transparent = true; s.smoke.mat.opacity = 0.22; s.smoke.mat.depthWrite = false;
       s.waterLevelY = 0.1 + 0.06; // surface de l'eau dans la cuvette (relatif)
     },
 
@@ -819,7 +737,7 @@
       const s = api.state;
       if (s.lit) {
         const k = 1 + Math.sin(t * 23) * 0.06 + Math.sin(t * 13) * 0.05;
-        s.flame.children[0].scale.set(1, 2.2 * k, 1);
+        s.flame.children[0].scale.set(1, k, 1); s.flame.children[1].scale.set(1, 1 + (k - 1) * 0.5, 1);
         s.flameLight.intensity = (s.dying ? s.flameLight.intensity : 1.2 * k);
       }
       if (s.smokeT > 0) {

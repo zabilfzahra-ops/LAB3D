@@ -42,6 +42,17 @@
   function beaker(opts) {
     opts = opts || {};
     const r = opts.r || 0.32, h = opts.h || 0.6;
+    if (window.KitModels) {
+      const g = window.KitModels.beakerShell(r, h);
+      const liqGeo = new THREE.CylinderGeometry(r - 0.008, r * 0.95, 1, 40); liqGeo.translate(0, 0.5, 0);
+      const liquid = new THREE.Mesh(liqGeo, M.liquid(opts.color || 0x7cc7ff, opts.opacity));
+      liquid.position.y = 0.015; liquid.renderOrder = 1;
+      g.add(liquid);
+      g.add(proxy(r + 0.12, h + 0.1, h / 2));
+      g.userData.liquid = liquid; g.userData.h = h; g.userData.r = r;
+      setLevel(g, opts.level == null ? 0.6 : opts.level);
+      return g;
+    }
     const g = new THREE.Group();
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, h, 36, 1, true), M.glass());
     wall.position.y = h / 2;
@@ -75,6 +86,12 @@
 
   // Pot / bocal de produit (sel, sable, sucre…)
   function productJar(color, labelAr, labelFr, grain) {
+    if (window.KitModels) {
+      const kind = grain ? 'sand' : /SEL/.test(labelFr) ? 'salt' : 'sugar';
+      const j = window.KitModels.jarProduct(kind, labelAr, labelFr, kind === 'sand' ? 0x16a34a : kind === 'salt' ? 0x2563eb : 0xdc2626);
+      j.add(proxy(0.28, 0.55, 0.25));
+      return j;
+    }
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.42, 28, 1, true), M.glass({ opacity: 0.25 }));
     body.position.y = 0.21;
@@ -97,6 +114,11 @@
   }
 
   function spoon() {
+    if (window.KitModels) {
+      const w = new THREE.Group(); w.add(window.KitModels.teaspoon());
+      w.add(proxy(0.22, 0.25, 0.1, 2.2));
+      return w;
+    }
     const g = new THREE.Group();
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.6, 10), M.metal());
     handle.rotation.z = Math.PI / 2; handle.position.x = -0.25;
