@@ -75,6 +75,12 @@
       return data;
     },
 
+    async recordQuiz(experimentId, score) {
+      if (!profile) return;
+      const { error } = await client.from('experiment_progress').update({ quiz_score: score }).eq('user_id', profile.id).eq('experiment_id', experimentId);
+      if (error) throw new Error(frError(error));
+    },
+
     async myProgress() {
       if (!profile) return [];
       const { data, error } = await client.from('experiment_progress').select('*').eq('user_id', profile.id);

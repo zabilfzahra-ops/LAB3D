@@ -497,6 +497,7 @@
 
   function restart() {
     if (!K) return;
+    if (window.LabQuiz) LabQuiz.hide();
     const ctx = K.ctx, id = K.expId;
     stop(); start(ctx, id);
   }

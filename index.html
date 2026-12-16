@@ -273,6 +273,55 @@
     .cell-no { color: rgba(255,255,255,.25); }
     .teacher-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .72rem; color: var(--text-muted); }
 
+    .exp3d-strip { width: 100%; max-width: 1000px; margin: 18px auto 0; }
+    .exp3d-strip h3 { font-size: .95rem; margin-bottom: 10px; color: var(--accent-cyan); }
+    .exp3d-strip h3 span { font-family: 'Cairo', sans-serif; }
+    .exp3d-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .exp3d-chip { position: relative; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--bg-card); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 10px 12px; color: inherit; cursor: pointer; font: inherit; min-height: 56px; transition: transform .2s, border-color .2s; }
+    .exp3d-chip:hover { transform: translateY(-2px); border-color: var(--accent-cyan); }
+    .exp3d-lv { background: var(--bg); color: #0f172a; font-weight: 800; font-size: .75rem; border-radius: 8px; padding: 3px 6px; }
+    .exp3d-ic { font-size: 1.5rem; }
+    .exp3d-nm { display: flex; flex-direction: column; font-size: .9rem; font-family: 'Cairo', sans-serif; line-height: 1.2; }
+    .exp3d-nm small { font-family: 'Outfit', sans-serif; color: var(--text-muted); font-size: .72rem; }
+    .exp3d-ok { position: absolute; top: 6px; right: 8px; color: #22c55e; font-weight: 800; }
+    .exp3d-chip.ok { border-color: rgba(34,197,94,.5); }
+
+    /* ---------- Résumé + quiz ---------- */
+    #quiz-card { display: none; }
+    #quiz-card.open { display: flex; position: absolute; inset: 0; z-index: 30; background: rgba(15,23,42,.55); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 12px; }
+    .qz-inner { position: relative; background: #fffdf7; color: #0f172a; border-radius: 18px; width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; padding: 18px 18px 14px; box-shadow: 0 20px 50px rgba(0,0,0,.4); animation: qzIn .35s ease; }
+    @keyframes qzIn { from { transform: translateY(20px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+    .qz-close { position: absolute; top: 8px; right: 10px; border: none; background: #e2e8f0; color: #334155; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 800; }
+    .qz-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; color: #1e3a8a; padding-right: 36px; }
+    .qz-title.small { font-size: .95rem; margin-top: 14px; color: #7c2d12; }
+    .qz-title span, .qz-sum p[dir], .qz-qt span, .qz-opt span, .qz-fb span, .qz-score span { font-family: 'Cairo', sans-serif; }
+    .qz-sum { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px 12px; font-size: .88rem; line-height: 1.5; }
+    .qz-sum p { margin: 0 0 6px; }
+    .qz-sum p[dir] { font-size: .98rem; }
+    .qz-sum .speak-btn { margin-top: 2px; }
+    .qz-q { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+    .qz-q.good { border-color: #22c55e; background: #f0fdf4; }
+    .qz-q.bad { border-color: #f97316; background: #fff7ed; }
+    .qz-qt { font-size: .92rem; margin-bottom: 8px; }
+    .qz-qt small { color: #475569; }
+    .qz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+    .qz-opt { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 2px solid #cbd5e1; background: #fff; border-radius: 12px; padding: 8px 6px; min-height: 48px; cursor: pointer; font-size: .9rem; color: #0f172a; font-weight: 700; }
+    .qz-opt small { font-weight: 500; color: #475569; font-size: .75rem; }
+    .qz-opt:hover:not(:disabled) { border-color: #6366f1; background: #eef2ff; }
+    .qz-opt.right { border-color: #16a34a; background: #dcfce7; }
+    .qz-opt.wrong { border-color: #ea580c; background: #ffedd5; }
+    .qz-opt.dim { opacity: .5; }
+    .qz-opt:disabled { cursor: default; }
+    .qz-fb { margin-top: 6px; font-size: .8rem; font-weight: 700; }
+    .qz-q.good .qz-fb { color: #15803d; } .qz-q.bad .qz-fb { color: #c2410c; }
+    .qz-progress { text-align: center; margin-top: 10px; color: #64748b; font-size: .8rem; }
+    .qz-score { text-align: center; margin-top: 12px; font-size: 1.4rem; line-height: 1.4; }
+    .qz-score b { font-size: 1.1rem; }
+    .qz-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .qz-actions .ov-btn { box-shadow: none; border: 1px solid #cbd5e1; }
+    .qz-cell { display: block; font-size: .6rem; color: #86efac; font-weight: 600; }
+    @media (max-width: 640px) { .qz-inner { padding: 14px 12px 10px; } .qz-opts { grid-template-columns: 1fr 1fr; } .qz-actions .ov-btn span { font-size: .72rem; } }
+
     footer { text-align: center; padding: 12px; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); }
   </style>
 </head>
@@ -332,6 +381,10 @@
     <h2 class="section-title">اختر مستواك · Choisis ton niveau</h2>
     <p class="section-subtitle">Enseignement primaire – Programme marocain d'éveil scientifique (النشاط العلمي)</p>
     <div class="levels-grid" id="primary-levels-grid"></div>
+    <div class="exp3d-strip">
+      <h3>🧪 <span dir="rtl">التجارب ثلاثية الأبعاد</span> · Les expériences 3D à faire</h3>
+      <div class="exp3d-list" id="exp3d-list"></div>
+    </div>
 
     <div class="other-cycles">
       <h3>Autres cycles (prototype)</h3>
@@ -430,6 +483,7 @@
   <script src="js/plantation.js"></script>
   <script src="js/lab-kit.js"></script>
   <script src="js/experiments-primaire.js"></script>
+  <script src="js/quiz.js"></script>
   <script>
     // PROGRAMME OFFICIEL ET RÉSULTATS 3D SPÉCIFIQUES ASSOCIÉS À CHAQUE EXPÉTRIENCE
     const curriculumData = {
@@ -522,14 +576,24 @@
         localStorage.setItem('lab3d_done', JSON.stringify(progressMap));
         showToast('✓ Expérience réussie · تجربة ناجحة');
       }
+      if (window.LabQuiz && LabQuiz.has(id)) LabQuiz.after(id);
     }
+
+    async function saveQuizScore(id, score, total) {
+      if (!progressMap[id]) progressMap[id] = { at: new Date().toISOString(), duration: null, attempts: 1, level: levelOfExperiment(id) };
+      progressMap[id].quiz = score; progressMap[id].quizTotal = total;
+      if (Backend.enabled && Backend.profile) {
+        try { await Backend.recordQuiz(id, score); } catch (e) { console.warn('[Lab3D] quiz', e); }
+      } else localStorage.setItem('lab3d_done', JSON.stringify(progressMap));
+    }
+    window.saveQuizScore = saveQuizScore;
     window.markExperimentDone = markExperimentDone;
 
     async function loadProgress() {
       if (Backend.enabled && Backend.profile) {
         const rows = await Backend.myProgress();
         progressMap = {};
-        rows.forEach(r => progressMap[r.experiment_id] = { at: r.completed_at, duration: r.duration_seconds, attempts: r.attempts, level: r.level });
+        rows.forEach(r => progressMap[r.experiment_id] = { at: r.completed_at, duration: r.duration_seconds, attempts: r.attempts, level: r.level, quiz: r.quiz_score, quizTotal: r.quiz_score == null ? null : 3 });
       }
     }
 
@@ -550,6 +614,11 @@
     function renderPrimaryLevels() {
       const grid = document.getElementById('primary-levels-grid');
       if (!grid) return;
+      const strip = document.getElementById('exp3d-list');
+      if (strip) strip.innerHTML = primaryLevels.flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e =>
+        `<button class="exp3d-chip ${progressMap[e.id] ? 'ok' : ''}" style="--bg:${l.bg}" onclick="currentLevelKey='${l.key}';startLabExperiment('${e.id}')">
+          <span class="exp3d-lv">${l.key}</span><span class="exp3d-ic">${e.icon || '🪴'}</span>
+          <span class="exp3d-nm"><span dir="rtl">${e.nameAr}</span><small>${e.nameFr}</small></span>${progressMap[e.id] ? '<span class="exp3d-ok">✓</span>' : ''}</button>`)).join('');
       grid.innerHTML = primaryLevels.map(l => {
         const n = curriculumData[l.key].length;
         return `<div class="level-card" tabindex="0" role="button" style="background:${l.bg}" onclick="loadExperiencesByLevel('${l.key}')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('${l.key}')">
@@ -708,7 +777,7 @@
           ${list.map(e => { const p = progressMap[e.id]; return `<div class="prog-row ${p ? 'ok' : ''}" onclick="currentLevelKey='${l.key}';startLabExperiment('${e.id}')">
             <span class="prog-check">${p ? '✓' : '○'}</span>
             <span class="prog-name">${e.nameAr ? `<span dir="rtl">${e.nameAr}</span> · ${e.nameFr}` : esc(e.name)}</span>
-            <span class="prog-meta">${p ? `${fmtDate(p.at)}${p.duration != null ? ' · ' + fmtDur(p.duration) : ''}${p.attempts > 1 ? ' · ' + p.attempts + ' fois' : ''}` : 'À faire'}</span>
+            <span class="prog-meta">${p ? `${fmtDate(p.at)}${p.duration != null ? ' · ' + fmtDur(p.duration) : ''}${p.attempts > 1 ? ' · ' + p.attempts + ' fois' : ''}${p.quiz != null ? ' · Quiz ' + p.quiz + '/' + (p.quizTotal || 3) : ''}` : 'À faire'}</span>
           </div>`; }).join('')}
         </div>`;
       }).join('');
@@ -735,7 +804,7 @@
         const n = exps.filter(e => mine[e.id]).length;
         return `<tr><td class="st-name">${esc(st.avatar)} ${esc(st.full_name)}<br><small>${esc(st.massar || '')}</small></td>
           <td class="st-count">${n}/${exps.length}</td>
-          ${exps.map(e => { const p = mine[e.id]; return `<td class="${p ? 'cell-ok' : 'cell-no'}" title="${p ? fmtDate(p.completed_at) + ' · ' + fmtDur(p.duration_seconds) : 'Pas encore'}">${p ? '✓' : '·'}</td>`; }).join('')}</tr>`;
+          ${exps.map(e => { const p = mine[e.id]; return `<td class="${p ? 'cell-ok' : 'cell-no'}" title="${p ? fmtDate(p.completed_at) + ' · ' + fmtDur(p.duration_seconds) + (p.quiz_score != null ? ' · Quiz ' + p.quiz_score + '/3' : '') : 'Pas encore'}">${p ? '✓' + (p.quiz_score != null ? `<small class="qz-cell">${p.quiz_score}/3</small>` : '') : '·'}</td>`; }).join('')}</tr>`;
       }).join('');
       box.innerHTML = `
         <div class="teacher-tools"><label>Niveau : <select id="teacher-level" onchange="renderTeacherView()">
@@ -767,6 +836,7 @@
       }
       if (viewId !== 'lab-view' && window.PlantationLab) PlantationLab.stop();
       if (viewId !== 'lab-view' && window.LabKit) LabKit.stop();
+      if (viewId !== 'lab-view' && window.LabQuiz) LabQuiz.hide();
       if (viewId === 'levels-view') renderPrimaryLevels();
       const currentActive = document.querySelector('.view.active');
       if (currentActive && currentActive.id === viewId) return;
@@ -857,6 +927,7 @@
     let labDecor = null;
 
     function disposeLab() {
+      if (window.LabQuiz) LabQuiz.hide();
       if (window.PlantationLab) PlantationLab.stop();
       if (window.LabKit) LabKit.stop();
       if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }

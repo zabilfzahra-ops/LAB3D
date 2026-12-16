@@ -1061,6 +1061,7 @@
 
   function restart() {
     if (!S) return;
+    if (window.LabQuiz) LabQuiz.hide();
     const ctx = S.ctx;
     stop();
     start(ctx);

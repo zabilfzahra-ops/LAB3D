@@ -25,6 +25,8 @@ create table if not exists public.experiment_progress (
   attempts integer not null default 1,     -- nombre de fois où l'élève l'a réussie
   unique (user_id, experiment_id)
 );
+-- Score du petit quiz de fin d'expérience (0 à 3). Ligne sans risque à relancer.
+alter table public.experiment_progress add column if not exists quiz_score smallint;
 create index if not exists experiment_progress_user_idx on public.experiment_progress (user_id);
 
 -- 3. Création automatique du profil à l'inscription
