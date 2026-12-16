@@ -82,7 +82,7 @@
       s.info = info;
       const spots = api.portrait
         ? { cork: [-1.25, -1.0], key: [-0.45, -1.15], apple: [0.45, -1.15], stone: [1.25, -1.0], bottle: [-1.2, 1.55], clay: [1.2, 1.55] }
-        : { cork: [-2.9, -0.9], key: [-2.5, 0.2], apple: [-2.6, 1.25], stone: [2.5, -0.8], bottle: [2.6, 0.45], clay: [2.3, 1.45] };
+        : { cork: [-2.1, -0.7], key: [-1.9, 0.35], apple: [-1.8, 1.35], stone: [1.9, -0.7], bottle: [2.0, 0.4], clay: [1.75, 1.35] };
       Object.keys(mk).forEach(id => {
         const o = mk[id]();
         o.add(api.proxy(0.26, 0.5, 0.18));
@@ -97,7 +97,7 @@
       const jw = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.38, 28), M.liquid(0x60a5fa, 0.55)); jw.position.y = 0.2;
       const jh = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 16, Math.PI), M.glass({ opacity: 0.5 })); jh.rotation.z = -Math.PI / 2; jh.position.set(-0.22, 0.28, 0);
       jug.add(jw, jb, jh, api.proxy(0.3, 0.6, 0.3));
-      jug.position.copy(api.at(pick(api, [1.5, -1.35], [-0.6, 1.6])));
+      jug.position.copy(api.at(pick(api, [0.65, 1.55], [-0.6, 1.6])));
       api.target(jug, 'jug', { radius: 0.45 });
 
       // Planche à modeler
@@ -105,7 +105,7 @@
       const bm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.5), M.std(0x93c5fd, { roughness: 0.7 })); bm.position.y = 0.02;
       board.add(bm, api.proxy(0.4, 0.2, 0.05));
       const lab = api.labelSprite('عجين · Pâte'); lab.position.set(0, 0.3, 0); lab.scale.set(0.6, 0.19, 1); board.add(lab);
-      board.position.copy(api.at(pick(api, [-1.4, -1.45], [0.6, 1.6])));
+      board.position.copy(api.at(pick(api, [-0.65, 1.55], [0.6, 1.6])));
       api.target(board, 'board', { radius: 0.45 });
 
       api.setTable({ titleAr: 'ملاحظاتي', titleFr: 'Mes observations', cols: ['Objet · الشيء', 'Résultat · النتيجة'], rows: [] });
@@ -131,7 +131,7 @@
           .add(() => { tool.userData.fill.visible = true; })
           .to(tool.position, { y: api.TABLE_Y + 0.7, duration: 0.4 });
         // la bouteille sort du bac : nouvelle « maison » sur la table
-        tool.userData.home = api.at(pick(api, [1.0, -1.35], [-1.2, 1.55]));
+        tool.userData.home = api.at(pick(api, [1.05, 0.95], [-1.2, 1.55]));
         return true;
       }
       if (tid === 'board') {
@@ -262,9 +262,9 @@
       s.paper = paper; s.mud = mud; s.cup = cup; s.stand = stand;
 
       // Outils
-      const salt = api.productJar(0xffffff, 'ملح', 'SEL'); salt.position.copy(api.at(P ? [-1.3, 1.4] : [-2.8, 0.9])); api.tool(salt, 'salt');
-      const sand = api.productJar(0xd6b46f, 'رمل', 'SABLE', true); sand.position.copy(api.at(P ? [-0.45, 1.5] : [-1.9, 1.4])); api.tool(sand, 'sand');
-      const sp = api.spoon(); sp.position.copy(api.at(P ? [0.5, 1.5] : [-0.4, 1.5])); sp.rotation.y = -0.4; api.tool(sp, 'spoon');
+      const salt = api.productJar(0xffffff, 'ملح', 'SEL'); salt.position.copy(api.at(P ? [-1.3, 1.4] : [-2.2, 1.0])); api.tool(salt, 'salt');
+      const sand = api.productJar(0xd6b46f, 'رمل', 'SABLE', true); sand.position.copy(api.at(P ? [-0.45, 1.5] : [-1.4, 1.45])); api.tool(sand, 'sand');
+      const sp = api.spoon(); sp.position.copy(api.at(P ? [0.5, 1.5] : [-0.3, 1.5])); sp.rotation.y = -0.4; api.tool(sp, 'spoon');
       const fp = new THREE.Group();
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), M.std(0xffffff, { side: THREE.DoubleSide, roughness: 0.9 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.01;
       const fl = api.labelSprite('ورق الترشيح · Filtre'); fl.scale.set(0.8, 0.25, 1); fl.position.y = 0.25;
@@ -470,7 +470,7 @@
       };
       s.info = { key: ['مفتاح', 'Clé en métal', true], pencil: ['قلم رصاص (الرأس)', 'Mine de crayon', true], eraser: ['ممحاة', 'Gomme', false], ruler: ['مسطرة بلاستيكية', 'Règle en plastique', false], coin: ['قطعة نقدية', 'Pièce de monnaie', true], wood: ['عود خشبي', 'Bâton en bois', false] };
       const spots = P ? { key: [-1.3, 1.0], pencil: [-0.45, 1.15], eraser: [0.45, 1.15], ruler: [1.3, 1.0], coin: [-0.8, 1.75], wood: [0.8, 1.75] }
-        : { key: [-2.6, -0.6], pencil: [-2.7, 0.4], eraser: [-2.4, 1.3], ruler: [2.5, -0.6], coin: [2.6, 0.4], wood: [2.4, 1.3] };
+        : { key: [-1.6, 0.0], pencil: [-1.7, 0.8], eraser: [-1.0, 1.35], ruler: [1.6, 0.0], coin: [1.7, 0.8], wood: [1.0, 1.35] };
       Object.keys(mk).forEach(id => { const o = mk[id](); o.add(api.proxy(0.28, 0.25, 0.08)); api.shadows(o); o.position.copy(api.at(spots[id])); api.tool(o, id); });
       s.tested = {}; s.rows = [];
       api.setTable({ titleAr: 'ملاحظاتي', titleFr: 'Mes observations', cols: ['Objet · الشيء', 'Lampe · المصباح', 'Donc · إذن'], rows: [] });
@@ -568,9 +568,9 @@
       for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), M.std(0xffffff, { roughness: 0.9 })); c.position.set(-0.15 + (i % 3) * 0.15, 0.25, i < 3 ? -0.07 : 0.07); box.add(c); }
       box.add(bx, api.proxy(0.32, 0.35, 0.15));
       const bl = api.labelSprite('قطع السكر · Sucres'); bl.scale.set(0.8, 0.25, 1); bl.position.y = 0.55; box.add(bl);
-      api.shadows(box); box.position.copy(api.at(P ? [-1.1, 1.35] : [-2.7, 0.9])); api.tool(box, 'cube');
-      const powder = api.productJar(0xffffff, 'سكر مسحوق', 'POUDRE'); powder.position.copy(api.at(P ? [0, 1.5] : [-1.6, 1.4])); api.tool(powder, 'powder');
-      const sp = api.spoon(); sp.position.copy(api.at(P ? [1.1, 1.4] : [2.6, 1.0])); sp.rotation.y = -0.5; api.tool(sp, 'spoon');
+      api.shadows(box); box.position.copy(api.at(P ? [-1.1, 1.35] : [-1.9, 1.0])); api.tool(box, 'cube');
+      const powder = api.productJar(0xffffff, 'سكر مسحوق', 'POUDRE'); powder.position.copy(api.at(P ? [0, 1.5] : [-0.8, 1.45])); api.tool(powder, 'powder');
+      const sp = api.spoon(); sp.position.copy(api.at(P ? [1.1, 1.4] : [1.9, 1.0])); sp.rotation.y = -0.5; api.tool(sp, 'spoon');
       s.cubeGeo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
       s.cubeMat = M.std(0xffffff, { roughness: 0.9 });
       s.active = []; s.rows = []; s.done = {};
@@ -741,7 +741,7 @@
       jar.add(inner, jw, top);
       for (let i = 1; i <= 4; i++) { const mk = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.01, 0.01), M.std(0xdc2626)); mk.position.set(0, JH * i / 5, JR + 0.005); jar.add(mk); }
       jar.add(api.proxy(JR + 0.1, JH, JH / 2));
-      jar.position.copy(api.at(P ? [1.15, 1.35] : [1.9, 0.6]));
+      jar.position.copy(api.at(P ? [1.15, 1.35] : [1.5, 0.7]));
       api.tool(jar, 'jar', { lift: 0.95 });
       s.jar = jar; s.inner = inner; s.JH = JH;
 
@@ -751,7 +751,7 @@
       const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 10), M.metal()); ln.rotation.z = Math.PI / 2; ln.position.set(0.18, 0.05, 0);
       lighter.add(lb, ln, api.proxy(0.25, 0.2, 0.06, 2));
       api.shadows(lighter);
-      lighter.position.copy(api.at(P ? [-1.15, 1.4] : [-2.0, 0.8]));
+      lighter.position.copy(api.at(P ? [-1.15, 1.4] : [-1.4, 0.8]));
       api.tool(lighter, 'lighter');
       s.smoke = api.particles(40, 0x9ca3af, 0.03);
       s.smoke.mat.transparent = true; s.smoke.mat.opacity = 0.5;

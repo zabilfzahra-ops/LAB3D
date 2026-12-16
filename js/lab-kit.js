@@ -110,14 +110,20 @@
   }
 
   function labelSprite(text, color) {
-    const tex = window.LabDecor.canvasTexture(256, 80, (c, w, h) => {
+    const meas = document.createElement('canvas').getContext('2d');
+    meas.font = 'bold 34px Cairo, Outfit, Arial';
+    const W = Math.ceil(meas.measureText(text).width + 48);
+    const tex = window.LabDecor.canvasTexture(W, 80, (c, w, h) => {
       c.fillStyle = color || 'rgba(15,23,42,0.85)';
       const r = 24; c.beginPath(); c.moveTo(r, 0); c.arcTo(w, 0, w, h, r); c.arcTo(w, h, 0, h, r); c.arcTo(0, h, 0, 0, r); c.arcTo(0, 0, w, 0, r); c.fill();
       c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 34px Cairo, Outfit, Arial';
       c.fillText(text, w / 2, 52);
     });
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-    s.scale.set(0.8, 0.25, 1);
+    const aspect = W / 80;
+    // la largeur suit toujours la longueur du texte : seule la hauteur demandée compte
+    s.scale.set = function (x, y, z) { return THREE.Vector3.prototype.set.call(this, y * aspect, y, z); };
+    s.scale.set(0, 0.2, 1);
     s.renderOrder = 10;
     return s;
   }
@@ -293,8 +299,16 @@
       if (!k.target || o === tool || !o.visible || k.disabled) return;
       o.traverse(c => { if (c.userData.isProxy) { c.userData.owner = o; proxies.push(c); } });
     });
-    const h = K.ray.intersectObjects(proxies, false)[0];
-    return h ? h.object.userData.owner : null;
+    const hits = K.ray.intersectObjects(proxies, false);
+    if (!hits.length) return null;
+    if (hits.length === 1) return hits[0].object.userData.owner;
+    // plusieurs cibles sous le doigt : on garde celle qui est le plus près du point visé sur la table
+    const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(TABLE_Y + 0.1));
+    const pt = K.ray.ray.intersectPlane(pl, new THREE.Vector3());
+    if (!pt) return hits[0].object.userData.owner;
+    let best = null, bd = 1e9;
+    hits.forEach(h => { const o = h.object.userData.owner, p = o.getWorldPosition(new THREE.Vector3()); const d = Math.hypot(p.x - pt.x, p.z - pt.z); if (d < bd) { bd = d; best = o; } });
+    return best;
   }
   function nearestTarget(tool) {
     const under = targetUnderPointer(tool);
@@ -387,11 +401,10 @@
     const cam = K.def.camera || {};
     if (aspect < 0.95) {
       const c = cam.portrait || { pos: [0, 6.0, 5.0], target: [0, -0.7, 0.2], fov: 50 };
-      camera.fov = c.fov; camera.position.set(...c.pos); controls.target.set(...c.target);
+      camera.fov = c.fov; camera.position.set(c.pos[0] * 0.8, c.pos[1] * 0.8, c.pos[2] * 0.8); controls.target.set(...c.target);
     } else {
       const c = cam.landscape || { pos: [0, 3.3, 5.0], target: [0, -0.6, 0.2], fov: 42 };
-      const k = Math.max(1, 1.25 / aspect);
-      camera.fov = c.fov; camera.position.set(c.pos[0] * k, c.pos[1] * k, c.pos[2] * k); controls.target.set(...c.target);
+      camera.fov = c.fov; camera.position.set(c.pos[0] * 0.7, c.pos[1] * 0.7, c.pos[2] * 0.7); controls.target.set(...c.target);
     }
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
@@ -405,7 +418,7 @@
     const dir = camera.position.clone().sub(controls.target);
     for (let i = 0; i < 20; i++) {
       camera.updateMatrixWorld();
-      const ok = corners.every(c => { const v = c.clone().project(camera); return Math.abs(v.x) < 0.9 && v.y < 0.85 && v.y > -0.82; });
+      const ok = corners.every(c => { const v = c.clone().project(camera); return Math.abs(v.x) < 0.9 && v.y < 0.8 && v.y > -0.72; });
       if (ok) break;
       dir.multiplyScalar(1.07);
       camera.position.copy(controls.target).add(dir);
