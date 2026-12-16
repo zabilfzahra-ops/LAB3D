@@ -47,7 +47,7 @@
 
       // Objets à tester (origine = bas de l'objet)
       const mk = {
-        cork() { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.2, 20), M.std(0xb45309, { roughness: 0.95 })); m.position.y = 0.1; g.add(m); return g; },
+        cork() { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.2, 24), new THREE.MeshStandardMaterial({ map: Tex.soil().map, color: 0xf0c890, bumpMap: Tex.soil().bump, bumpScale: 0.01, roughness: 1 })); m.position.y = 0.1; g.add(m); return g; },
         key() {
           const g = new THREE.Group(); const mt = M.metal(0xd4a017);
           const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 10, 20), mt); ring.rotation.x = Math.PI / 2; ring.position.set(-0.12, 0.022, 0);
@@ -466,7 +466,7 @@
         eraser: () => { const g = new THREE.Group(); const e = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.1), M.std(0xf9a8d4, { roughness: 0.9 })); e.position.y = 0.03; g.add(e); return g; },
         ruler: () => { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.012, 0.09), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })); r.position.y = 0.006; g.add(r); return g; },
         coin: () => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 28), M.metal(0xc0c0c0)); c.position.y = 0.008; g.add(c); return g; },
-        wood: () => { const g = new THREE.Group(); const w = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.04), M.std(0xd6a467)); w.position.y = 0.015; g.add(w); return g; }
+        wood: () => { const g = new THREE.Group(); const w = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.04), new THREE.MeshStandardMaterial({ map: Tex.wood().map, roughness: 0.6 })); w.position.y = 0.015; g.add(w); return g; }
       };
       s.info = { key: ['مفتاح', 'Clé en métal', true], pencil: ['قلم رصاص (الرأس)', 'Mine de crayon', true], eraser: ['ممحاة', 'Gomme', false], ruler: ['مسطرة بلاستيكية', 'Règle en plastique', false], coin: ['قطعة نقدية', 'Pièce de monnaie', true], wood: ['عود خشبي', 'Bâton en bois', false] };
       const spots = P ? { key: [-1.3, 1.0], pencil: [-0.45, 1.15], eraser: [0.45, 1.15], ruler: [1.3, 1.0], coin: [-0.8, 1.75], wood: [0.8, 1.75] }
@@ -719,7 +719,7 @@
       const bw = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), M.std(0xe2e8f0, { roughness: 0.3, side: THREE.DoubleSide }));
       const water = new THREE.Mesh(new THREE.CylinderGeometry(0.79, 0.76, 0.12, 48), M.liquid(0x3b82f6, 0.55)); water.position.y = 0.1;
       const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.18, 24), M.std(0x94a3b8)); holder.position.y = 0.09;
-      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.36, 20), M.std(0xfffbeb, { roughness: 0.5 })); candle.position.y = 0.36;
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.36, 24), new THREE.MeshPhysicalMaterial({ map: Tex.wax().map, roughness: 0.45 })); candle.position.y = 0.36;
       const wick = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), M.std(0x111827)); wick.position.y = 0.56;
       const flame = new THREE.Group();
       const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffa500, transparent: true, opacity: 0.95 })); f1.scale.set(1, 2.2, 1);

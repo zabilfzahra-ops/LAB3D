@@ -26,7 +26,7 @@
     std: (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.6 }, o || {})),
     glass: (o) => new THREE.MeshPhysicalMaterial(Object.assign({ color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.05, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }, o || {})),
     liquid: (color, opacity) => new THREE.MeshStandardMaterial({ color, transparent: true, opacity: opacity == null ? 0.7 : opacity, roughness: 0.15, depthWrite: false }),
-    metal: (color) => new THREE.MeshStandardMaterial({ color: color || 0xb8bec6, metalness: 0.85, roughness: 0.3 })
+    metal: (color) => new THREE.MeshStandardMaterial({ map: window.Tex ? Tex.metal().map : null, color: color || 0xe2e6ea, metalness: 0.35, roughness: 0.32 })
   };
 
   function shadows(o) { o.traverse(c => { if (c.isMesh && !c.material.transparent) { c.castShadow = true; c.receiveShadow = true; } }); return o; }

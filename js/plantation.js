@@ -71,25 +71,27 @@
       [0.0, 0.0], [0.33, 0.0], [0.36, 0.02], [0.46, H - 0.12], [0.5, H - 0.12], [0.52, H - 0.1],
       [0.52, H], [0.49, H], [0.47, H - 0.04], [0.44, H - 0.06], [0.33, 0.1], [0.0, 0.1]
     ].map(p => new THREE.Vector2(p[0], p[1]));
-    const potMat = std(0xc2673a, { roughness: 0.85 });
+    const tc = Tex.terracotta();
+    const potMat = new THREE.MeshStandardMaterial({ map: tc.map, bumpMap: tc.bump, bumpScale: 0.01, roughness: 0.92 });
     const body = new THREE.Mesh(new THREE.LatheGeometry(outer, 48), potMat);
     body.material.side = THREE.DoubleSide;
     g.add(body);
 
     // Soucoupe
-    const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.06, 40), std(0xb45a30, { roughness: 0.85 }));
+    const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.06, 40), new THREE.MeshStandardMaterial({ map: tc.map, bumpMap: tc.bump, bumpScale: 0.01, roughness: 0.92, color: 0xe6d0c4 }));
     saucer.position.y = 0.03;
     g.add(saucer);
     body.position.y = 0.05;
 
     // Terre à l'intérieur : la hauteur suit S.soilLevel
-    const soilMat = std(0x8b5a2b, { roughness: 1 });
-    const soilGeo = new THREE.CylinderGeometry(1, 1, 1, 40, 1);
+    const st = Tex.soil();
+    const soilMat = new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.025, roughness: 1 });
+    const soilGeo = new THREE.CylinderGeometry(1, 1, 1, 48, 1);
     soilGeo.translate(0, 0.5, 0);
     // Petites bosses sur le dessus
     const pos = soilGeo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      if (pos.getY(i) > 0.99 && (Math.abs(pos.getX(i)) + Math.abs(pos.getZ(i))) < 0.95) pos.setY(i, 1 + (Math.random() - 0.5) * 0.04);
+      if (pos.getY(i) > 0.99 && (Math.abs(pos.getX(i)) + Math.abs(pos.getZ(i))) < 0.95) pos.setY(i, 1 + (Math.random() - 0.5) * 0.06);
     }
     soilGeo.computeVertexNormals();
     const soil = new THREE.Mesh(soilGeo, soilMat);
@@ -110,7 +112,7 @@
   function potInnerRadius(h) {
     const y0 = 0.15, y1 = 0.78 - 0.06 + 0.05;
     const t = Math.min(1, Math.max(0, (h - y0) / (y1 - y0)));
-    return 0.33 + t * (0.44 - 0.33) - 0.01;
+    return 0.35 + t * (0.44 - 0.35) - 0.015;
   }
 
   function makeSack() {
@@ -123,22 +125,20 @@
       pos.setXYZ(i, x * n * (z > 0 ? 0.8 : 1), y, z * n);
     }
     geo.computeVertexNormals();
-    const label = window.LabDecor.canvasTexture(256, 128, (c, w, h) => {
-      c.fillStyle = '#d6b98a'; c.fillRect(0, 0, w, h);
-      c.fillStyle = '#4a2c10'; c.textAlign = 'center';
-      c.font = 'bold 40px Cairo, Arial'; c.fillText('تراب', w / 2, 52);
-      c.font = 'bold 30px Outfit, Arial'; c.fillText('TERRE', w / 2, 100);
-    });
-    label.wrapS = THREE.RepeatWrapping;
-    label.repeat.set(2, 1);
-    const bag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: label, roughness: 0.95, side: THREE.DoubleSide }));
+    const jute = Tex.burlap('تراب', 'TERRE');
+    const bag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: jute.map, bumpMap: jute.bump, bumpScale: 0.015, roughness: 1, side: THREE.DoubleSide }));
     bag.position.y = 0.35;
     const bottom = new THREE.Mesh(new THREE.CircleGeometry(0.46, 24), std(0xb69468));
     bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.005;
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(0x6b4423, { roughness: 1 }));
+    const st = Tex.soil();
+    const moundGeo = new THREE.SphereGeometry(0.4, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+    const mp = moundGeo.attributes.position;
+    for (let i = 0; i < mp.count; i++) { const f = 1 + (Math.random() - 0.5) * 0.08; mp.setXYZ(i, mp.getX(i) * f, mp.getY(i) * f, mp.getZ(i) * f); }
+    moundGeo.computeVertexNormals();
+    const mound = new THREE.Mesh(moundGeo, new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.03, roughness: 1 }));
     mound.scale.set(0.95, 0.35, 0.85); mound.position.y = 0.6;
     // Rebord roulé du sac
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.045, 8, 32), std(0xc8a675, { roughness: 0.95 }));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.045, 8, 32), new THREE.MeshStandardMaterial({ map: jute.map, bumpMap: jute.bump, bumpScale: 0.01, roughness: 1, color: 0xe8dcc8 }));
     rim.rotation.x = Math.PI / 2; rim.position.y = 0.7; rim.scale.set(1, 0.88, 1);
     g.add(bag, bottom, mound, rim);
     shadowAll(g);
@@ -148,8 +148,8 @@
 
   function makeShovel() {
     const g = new THREE.Group();
-    const wood = std(0xd97706, { roughness: 0.6 });
-    const metal = std(0x9ca3af, { metalness: 0.85, roughness: 0.3 });
+    const wood = new THREE.MeshStandardMaterial({ map: Tex.wood().map, roughness: 0.55 });
+    const metal = new THREE.MeshStandardMaterial({ map: Tex.metal().map, color: 0xdfe4ea, metalness: 0.35, roughness: 0.35 });
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.55, 16), wood);
     handle.rotation.z = Math.PI / 2; handle.position.x = -0.42;
     const grip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), wood);
@@ -162,7 +162,7 @@
     blade.rotation.set(Math.PI, 0, -Math.PI / 2);
     blade.scale.set(1, 1.5, 0.55);
     blade.position.x = 0.12;
-    const load = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 10), std(0x6b4423, { roughness: 1 }));
+    const load = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 10), new THREE.MeshStandardMaterial({ map: Tex.soil().map, roughness: 1 }));
     load.scale.set(1.5, 0.45, 0.9); load.position.set(0.17, 0.02, 0);
     load.visible = false;
     g.add(handle, grip, neck, blade, load);
@@ -194,13 +194,13 @@
 
   function makeSeedDish() {
     const g = new THREE.Group();
-    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.07, 32), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.25 }));
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.07, 32), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.15, clearcoat: 1 }));
     dish.position.y = 0.035;
-    const inner = new THREE.Mesh(new THREE.CircleGeometry(0.28, 32), std(0xe0f2fe, { roughness: 0.3 }));
+    const inner = new THREE.Mesh(new THREE.CircleGeometry(0.28, 32), std(0x9bd3ea, { roughness: 0.2 }));
     inner.rotation.x = -Math.PI / 2; inner.position.y = 0.072;
     g.add(dish, inner);
     shadowAll(g);
-    const seed = new THREE.Mesh(makeBeanGeometry(), std(0xf3e2c7, { roughness: 0.45 }));
+    const seed = new THREE.Mesh(makeBeanGeometry(), new THREE.MeshStandardMaterial({ map: Tex.bean().map, roughness: 0.35 }));
     // Petit hile foncé
     const hilum = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), std(0x7c2d12));
     hilum.scale.set(1.6, 0.6, 0.6); hilum.position.set(0, 0.02, -0.075);
@@ -219,8 +219,8 @@
 
   function makeWateringCan() {
     const g = new THREE.Group();
-    const paint = std(0x0ea5e9, { roughness: 0.35, metalness: 0.2 });
-    const dark = std(0x0369a1, { roughness: 0.4, metalness: 0.2 });
+    const paint = new THREE.MeshStandardMaterial({ map: Tex.metal('#3f9e6b').map, roughness: 0.4, metalness: 0.25 });
+    const dark = new THREE.MeshStandardMaterial({ map: Tex.metal('#9aa3ad').map, roughness: 0.35, metalness: 0.35 });
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.5, 32), paint);
     body.position.y = 0.25;
     const top = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), paint);
@@ -242,101 +242,117 @@
     return g;
   }
 
-  function leafGeometry(len, wid) {
-    const s = new THREE.Shape();
-    s.moveTo(0, 0);
-    s.bezierCurveTo(wid, len * 0.25, wid * 0.9, len * 0.75, 0, len);
-    s.bezierCurveTo(-wid * 0.9, len * 0.75, -wid, len * 0.25, 0, 0);
-    const geo = new THREE.ShapeGeometry(s, 12);
-    // léger creux au milieu de la feuille
+  // Feuille texturée et courbée (base à l'origine, pousse vers +y)
+  function leafMesh(mat, len, wid, curl, droop) {
+    const geo = new THREE.PlaneGeometry(wid, len, 8, 10);
+    geo.translate(0, len / 2, 0);
     const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.pow(pos.getX(i) / wid, 2) * wid * 0.35);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      pos.setZ(i, Math.pow(x / (wid / 2), 2) * wid * curl - Math.pow(y / len, 2) * len * droop);
+    }
     geo.computeVertexNormals();
-    return geo;
+    const m = new THREE.Mesh(geo, mat);
+    m.rotation.x = -0.35; // la feuille s'ouvre vers l'extérieur
+    m.castShadow = true;
+    return m;
+  }
+
+  function leafMat(kind) {
+    const t = Tex.leaf(kind);
+    return new THREE.MeshStandardMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 0.004, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55 });
   }
 
   function makePlant() {
     const g = new THREE.Group();
-    const green = new THREE.MeshStandardMaterial({ color: 0x4caf50, roughness: 0.55, side: THREE.DoubleSide });
-    const stemMat = std(0x6aa84f, { roughness: 0.6 });
-    const rootMat = std(0xf5e6c8, { roughness: 0.8 });
+    const heartMat = leafMat('heart');
+    const triMat = leafMat('tri');
+    const stemMat = new THREE.MeshStandardMaterial({ map: Tex.stem().map, roughness: 0.6 });
+    const rootMat = std(0xf2e3c6, { roughness: 0.8 });
 
     // Graine (sous la terre)
-    const seed = new THREE.Mesh(makeBeanGeometry(), std(0xf3e2c7, { roughness: 0.45 }));
+    const seed = new THREE.Mesh(makeBeanGeometry(), new THREE.MeshStandardMaterial({ map: Tex.bean().map, roughness: 0.35 }));
     seed.position.y = -0.1;
     seed.rotation.z = 0.3;
 
-    // Racine principale + radicelles
-    const rootGeo = new THREE.CylinderGeometry(0.012, 0.022, 1, 8); rootGeo.translate(0, -0.5, 0);
-    const root = new THREE.Mesh(rootGeo, rootMat);
+    // Racine principale (légèrement sinueuse) + radicelles
+    const rootCurve = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0.015, -0.3, 0.01), V(-0.01, -0.65, -0.01), V(0.01, -1, 0)]);
+    const root = new THREE.Mesh(new THREE.TubeGeometry(rootCurve, 24, 0.016, 8), rootMat);
     root.position.y = -0.12;
     const laterals = [];
-    for (let i = 0; i < 5; i++) {
-      const lg = new THREE.CylinderGeometry(0.005, 0.009, 1, 6); lg.translate(0, -0.5, 0);
+    for (let i = 0; i < 7; i++) {
+      const lg = new THREE.CylinderGeometry(0.004, 0.008, 1, 6); lg.translate(0, -0.5, 0);
       const l = new THREE.Mesh(lg, rootMat);
       const a = i * 2.4;
-      l.rotation.set(Math.cos(a) * 1.0, 0, Math.sin(a) * 1.0);
-      l.userData.at = 0.3 + i * 0.13;
+      l.rotation.set(Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1);
+      l.userData.at = 0.2 + i * 0.11;
       laterals.push(l);
     }
 
-    // Tige (base à y=-0.1, sous la terre)
-    const stemGeo = new THREE.CylinderGeometry(0.022, 0.03, 1, 10); stemGeo.translate(0, 0.5, 0);
-    const stem = new THREE.Mesh(stemGeo, stemMat);
+    // Tige courbe (base à y=-0.1, sous la terre)
+    const stemCurve = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0.02, 0.3, 0.01), V(-0.015, 0.65, -0.01), V(0, 1, 0)]);
+    const stem = new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 32, 0.024, 10), stemMat);
     stem.position.y = -0.1;
 
-    // Cotylédons (deux demi-graines charnues)
-    const cotMat = std(0xb5cf6b, { roughness: 0.5 });
+    // Cotylédons charnus (les deux moitiés de la graine, verdies)
+    const cotMat = new THREE.MeshStandardMaterial({ map: Tex.bean().map, color: 0xc9dd8a, roughness: 0.45 });
     const cots = [1, -1].map(side => {
       const c = new THREE.Mesh(makeBeanGeometry(), cotMat);
-      c.scale.set(0.8, 0.8, 0.8);
-      c.rotation.z = side * 0.5;
+      c.scale.set(0.85, 0.6, 0.85);
       c.userData.side = side;
       return c;
     });
 
-    // Paires de feuilles le long de la tige
-    const leafGeo = leafGeometry(0.34, 0.15);
-    const leafPairs = [0.55, 0.78, 1.0].map((at, i) => {
-      const pair = new THREE.Group();
-      [1, -1].forEach(side => {
-        const piv = new THREE.Group();
-        const leaf = new THREE.Mesh(leafGeo, green);
-        leaf.castShadow = true;
-        // tige de la feuille (pétiole)
-        const pet = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 6), stemMat);
-        pet.position.y = -0.05;
-        leaf.position.y = 0;
-        piv.add(leaf, pet);
-        piv.rotation.z = -side * 1.05;
-        piv.position.x = side * 0.02;
-        piv.userData.side = side;
-        pair.add(piv);
+    // Première paire : deux feuilles simples en cœur ; ensuite feuilles composées de 3 folioles
+    const petiole = (len) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, len, 6), stemMat); m.geometry.translate(0, len / 2, 0); return m; };
+    const leafPairs = [];
+    const pair0 = new THREE.Group();
+    [1, -1].forEach(side => {
+      const piv = new THREE.Group();
+      const pet = petiole(0.09);
+      const leaf = leafMesh(heartMat, 0.36, 0.3, 0.18, 0.25); leaf.position.y = 0.08;
+      piv.add(pet, leaf); piv.userData.side = side;
+      pair0.add(piv);
+    });
+    pair0.userData.at = 0.5;
+    leafPairs.push(pair0);
+    [0.78, 1.0].forEach((at, i) => {
+      const grp = new THREE.Group();
+      const side = i === 0 ? 1 : -1;
+      const piv = new THREE.Group();
+      const pet = petiole(0.2);
+      piv.add(pet);
+      // 3 folioles : une au bout, deux sur les côtés
+      [[0, 0.2, 0], [0.04, 0.16, 1.1], [-0.04, 0.16, -1.1]].forEach(f => {
+        const lf = leafMesh(triMat, 0.3, 0.2, 0.15, 0.3);
+        const h = new THREE.Group(); h.position.set(f[0], f[1], 0); h.rotation.z = -f[2]; h.add(lf);
+        piv.add(h);
       });
-      pair.rotation.y = i * Math.PI / 2;
-      pair.userData.at = at;
-      return pair;
+      piv.userData.side = side;
+      grp.add(piv);
+      grp.rotation.y = i === 0 ? Math.PI / 2 : -Math.PI / 2;
+      grp.userData.at = at;
+      leafPairs.push(grp);
     });
 
-    // Fleur
+    // Fleur de haricot (pétales blancs teintés de mauve)
     const flower = new THREE.Group();
-    const petalMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, side: THREE.DoubleSide });
-    for (let i = 0; i < 5; i++) {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), petalMat);
-      p.scale.set(1, 0.3, 0.6);
-      const a = (i / 5) * Math.PI * 2;
-      p.position.set(Math.cos(a) * 0.06, 0, Math.sin(a) * 0.06);
-      p.rotation.y = -a;
-      flower.add(p);
-    }
-    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), std(0xfacc15));
-    flower.add(heart);
+    const petalMat = new THREE.MeshPhysicalMaterial({ color: 0xf8f0ff, roughness: 0.5, side: THREE.DoubleSide });
+    const banner = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 10, 0, Math.PI), petalMat); banner.scale.set(1.1, 1.2, 0.35); banner.position.set(0, 0.04, -0.01);
+    const wingL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 8), new THREE.MeshStandardMaterial({ color: 0xe9d5ff, roughness: 0.5 })); wingL.scale.set(0.6, 1, 0.5); wingL.position.set(0.03, 0.0, 0.02);
+    const wingR = wingL.clone(); wingR.position.x = -0.03;
+    const calyx = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.05, 10), std(0x6aa84f)); calyx.rotation.x = Math.PI; calyx.position.y = -0.03;
+    const fstem = petiole(0.06); fstem.position.y = -0.08;
+    flower.add(banner, wingL, wingR, calyx, fstem);
+    // Deuxième fleur, plus petite
+    const f2 = flower.clone(); f2.scale.setScalar(0.7); f2.position.set(0.06, -0.06, 0.03); f2.rotation.z = -0.5; flower.add(f2);
 
     g.add(seed, root, ...laterals, stem, ...cots, ...leafPairs, flower);
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    g.userData = { seed, root, laterals, stem, cots, leafPairs, flower, green };
+    g.userData = { seed, root, laterals, stem, cots, leafPairs, flower, greens: [heartMat, triMat] };
     return g;
   }
+  function V(x, y, z) { return new THREE.Vector3(x, y, z); }
 
   /* ------------------------------------------------------------------ */
   /* Croissance                                                          */
@@ -377,7 +393,7 @@
       c.scale.setScalar(Math.max(0.0001, cotS * 0.8));
       const y = -0.1 + Math.min(stemH, 0.12 + span(d, 4, 6) * 0.06);
       c.position.set(c.userData.side * 0.07 * cotS + Math.sin(droop * 0.35) * -(y + 0.1), y, 0);
-      c.rotation.z = c.userData.side * (0.4 + span(d, 4.5, 6) * 0.6);
+      c.rotation.set(0, 0, c.userData.side * (0.3 + span(d, 4.5, 6) * 0.9));
     });
 
     // Feuilles
@@ -388,9 +404,9 @@
       p.visible = s > 0.001;
       const y = -0.1 + stemH * p.userData.at;
       p.position.set(-Math.sin(droop * 0.35) * (y + 0.1), y, 0);
-      p.children.forEach(piv => { piv.rotation.z = -piv.userData.side * (1.05 + droop * 0.7); });
+      p.children.forEach(piv => { piv.rotation.z = -piv.userData.side * ((i === 0 ? 0.95 : 0.7) + droop * 0.7); });
     });
-    u.green.color.setHex(droop > 0.3 ? 0x8bb04a : 0x4caf50);
+    u.greens.forEach(m => m.color.setHex(droop > 0.3 ? 0xd8d27a : 0xffffff));
 
     // Fleur
     const f = span(d, 12.5, 14);
@@ -570,11 +586,25 @@
       controls.target.set(0, -0.75, 0.2);
     } else {
       camera.fov = 42;
-      const k = Math.max(1, 1.25 / aspect);
-      camera.position.set(0, 3.4 * k, 5.0 * k);
+      camera.position.set(0, 2.9, 4.1);
       controls.target.set(0, -0.7, 0.2);
     }
+    camera.aspect = aspect;
     camera.updateProjectionMatrix();
+    controls.update();
+    // Recule la caméra jusqu'à ce que tous les objets soient visibles
+    if (!S || !S.pot) return;
+    const box = new THREE.Box3();
+    [S.pot, S.sack, S.shovel, S.dish, S.can].forEach(o => box.expandByObject(o));
+    const corners = [];
+    [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y + 0.6].forEach(y => [box.min.z, box.max.z].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
+    const dir = camera.position.clone().sub(controls.target);
+    for (let i = 0; i < 20; i++) {
+      camera.updateMatrixWorld();
+      if (corners.every(c => { const v = c.clone().project(camera); return Math.abs(v.x) < 0.92 && v.y < 0.85 && v.y > -0.8; })) break;
+      dir.multiplyScalar(1.06);
+      camera.position.copy(controls.target).add(dir);
+    }
     controls.update();
   }
 
@@ -761,10 +791,18 @@
     S.soilLevel = level;
     const soil = S.pot.userData.soil;
     soil.visible = level > 0.001;
-    const h = 0.5 * level;
-    soil.scale.y = Math.max(0.001, h);
-    const r = potInnerRadius(0.15 + h);
-    soil.scale.x = soil.scale.z = r;
+    const h = Math.max(0.002, 0.5 * level);
+    // cône tronqué qui épouse l'intérieur du pot
+    const geo = new THREE.CylinderGeometry(potInnerRadius(0.15 + h), potInnerRadius(0.15), h, 48, 1);
+    geo.translate(0, h / 2, 0);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) > h - 0.0001 && Math.hypot(pos.getX(i), pos.getZ(i)) > 0.01 && Math.hypot(pos.getX(i), pos.getZ(i)) < potInnerRadius(0.15 + h) - 0.02) pos.setY(i, h + (Math.random() - 0.5) * 0.02);
+    }
+    geo.computeVertexNormals();
+    soil.geometry.dispose();
+    soil.geometry = geo;
+    soil.scale.set(1, 1, 1);
   }
 
   function addSoil() {
@@ -856,7 +894,7 @@
 
   function darkenSoil(wet) {
     const m = S.pot.userData.soilMat;
-    const c = new THREE.Color(wet ? 0x4a2c14 : 0x9a6a3a);
+    const c = new THREE.Color(wet ? 0x6a5a52 : 0xffffff);
     gsap.to(m.color, { r: c.r, g: c.g, b: c.b, duration: 1.0 });
   }
 
