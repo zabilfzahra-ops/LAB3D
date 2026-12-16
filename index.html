@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lab3D - Laboratoire Virtuel Réaliste Pédagogique</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Three.js, OrbitControls & GLTFLoader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  
+  <style>
+    :root {
+      --bg-deep: #050811;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --primary-glow: #6366f1;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #c084fc;
+      --accent-green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-glow: rgba(56, 189, 248, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.15) 0%, transparent 40%);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      width: 100%;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(5, 8, 17, 0.9);
+    }
+
+    .logo-container { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--primary-glow), var(--accent-cyan));
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    }
+    .logo-text {
+      font-size: 1.1rem; font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--accent-cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links { display: flex; gap: 16px; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--accent-cyan); }
+
+    .auth-buttons { display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 6px 14px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; border: none; transition: 0.3s; }
+    .btn-login { background: transparent; color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .btn-register { background: linear-gradient(135deg, var(--primary-glow), #4f46e5); color: white; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
+
+    .view { display: none; flex-direction: column; align-items: center; padding: 20px 15px; max-width: 1050px; margin: 0 auto; width: 100%; flex: 1; }
+    .view.active { display: flex; }
+
+    .badge-tag {
+      background: rgba(56, 189, 248, 0.1); border: 1px solid var(--border-glow);
+      color: var(--accent-cyan); padding: 5px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 15px;
+    }
+
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; text-align: center; margin-bottom: 15px; letter-spacing: -1px; }
+    .hero h1 span { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--text-muted); font-size: 1rem; text-align: center; max-width: 600px; margin-bottom: 25px; line-height: 1.4; }
+
+    .btn-start {
+      background: linear-gradient(135deg, var(--accent-cyan), #0284c7); color: #050811;
+      padding: 12px 28px; font-size: 0.95rem; font-weight: 700; border-radius: 12px; cursor: pointer; border: none;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.4); transition: 0.3s;
+    }
+
+    .section-title {
+      font-size: 1.7rem; font-weight: 800; margin-bottom: 8px; text-align: center;
+      background: linear-gradient(90deg, #fff, var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section-subtitle { color: var(--text-muted); margin-bottom: 20px; text-align: center; font-size: 0.9rem; }
+
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; width: 100%; }
+    .card-item {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
+      padding: 20px 16px; text-align: center; cursor: pointer; transition: 0.3s; backdrop-filter: blur(15px);
+    }
+    .card-item:hover { transform: translateY(-3px); border-color: var(--accent-cyan); box-shadow: 0 10px 25px rgba(56, 189, 248, 0.15); }
+    .card-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .card-item h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+    .card-item p { color: var(--text-muted); font-size: 0.8rem; }
+
+    .back-btn {
+      background: transparent; border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-main);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 15px; align-self: flex-start; font-size: 0.85rem;
+    }
+
+    .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; }
+    .avatar-option {
+      font-size: 2rem; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 8px; text-align: center; cursor: pointer; transition: 0.3s;
+    }
+    .avatar-option.selected { border-color: var(--accent-cyan); background: rgba(56, 189, 248, 0.2); }
+    .user-badge-top {
+      display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05);
+      padding: 4px 10px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* LABORATOIRE 3D */
+    .lab-container { display: flex; flex-direction: column; gap: 15px; width: 100%; height: calc(100vh - 100px); }
+    @media (min-width: 768px) { .lab-container { display: grid; grid-template-columns: 1fr 300px; height: 75vh; } }
+
+    .viewport-3d {
+      background: #04060f; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
+      position: relative; width: 100%; height: 320px; flex: 1; min-height: 280px; overflow: hidden;
+    }
+    @media (min-width: 768px) { .viewport-3d { height: 100%; } }
+
+    #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; touch-action: none; }
+
+    .guide-panel {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(20px); max-height: 250px; overflow-y: auto;
+    }
+    @media (min-width: 768px) { .guide-panel { max-height: none; height: 100%; } }
+
+    .guide-header { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 8px; }
+    .guide-avatar { font-size: 1.5rem; }
+    .guide-header h3 { font-size: 0.95rem; color: var(--accent-cyan); }
+    .guide-message { background: rgba(56, 189, 248, 0.05); border-left: 3px solid var(--accent-cyan); padding: 10px; border-radius: 0 8px 8px 0; font-size: 0.8rem; line-height: 1.3; }
+
+    .steps-checklist { display: flex; flex-direction: column; gap: 6px; }
+    .step-item { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.8rem; }
+    .step-item.completed { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: var(--accent-green); }
+    .step-checkbox { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; }
+    .step-item.completed .step-checkbox { background: var(--accent-green); border-color: var(--accent-green); color: white; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 8, 17, 0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 15px; }
+    .modal { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 25px; width: 100%; max-width: 380px; position: relative; }
+    .modal h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 16px; text-align: center; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; color: var(--text-muted); font-size: 0.75rem; margin-bottom: 4px; }
+    .form-group input { width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 8px; color: white; font-size: 0.9rem; outline: none; }
+    .btn-submit { width: 100%; background: linear-gradient(135deg, var(--primary-glow), var(--accent-cyan)); color: white; padding: 10px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer; margin-top: 4px; }
+    .close-modal { position: absolute; top: 14px; right: 14px; background: none; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
+
+    footer { text-align: center; padding: 12px; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container" onclick="switchView('home-view')">
+      <div class="logo-icon">🔬</div>
+      <span class="logo-text">Lab3D</span>
+    </div>
+    <ul class="nav-links">
+      <li><a onclick="switchView('home-view')">Accueil</a></li>
+      <li><a onclick="checkAuthAndStart()">Niveaux</a></li>
+    </ul>
+    <div class="auth-buttons" id="header-auth">
+      <button class="btn btn-login" onclick="openModal('login-modal')">Connexion</button>
+      <button class="btn btn-register" onclick="openModal('register-modal')">Inscription</button>
+    </div>
+  </header>
+
+  <main id="home-view" class="view active">
+    <div class="badge-tag">✨ Laboratoire Virtuel Réaliste Pédagogique</div>
+    <h1>Apprends les sciences dans un <span>Labo 3D Immersif</span></h1>
+    <p>Accès sécurisé par Code Massar. Matériel de laboratoire adapté à chaque niveau du programme.</p>
+    <button class="btn-start" onclick="checkAuthAndStart()">Commencer l'Aventure 🚀</button>
+  </main>
+
+  <main id="avatar-view" class="view">
+    <h2 class="section-title">Choisis ton Avatar 👤</h2>
+    <p class="section-subtitle">Sélectionne ton profil dans le laboratoire</p>
+    <div style="width: 100%; max-width: 450px; background: var(--bg-card); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);">
+      <h3 style="font-size: 0.9rem; color: var(--accent-cyan); margin-bottom: 8px;">Garçons</h3>
+      <div class="avatar-grid">
+        <div class="avatar-option" onclick="selectAvatar('👦🏽', this)">👦🏽</div>
+        <div class="avatar-option" onclick="selectAvatar('🧑🏽‍💻', this)">🧑🏽‍💻</div>
+        <div class="avatar-option" onclick="selectAvatar('🦸🏽‍♂️', this)">🦸🏽‍♂️</div>
+        <div class="avatar-option" onclick="selectAvatar('🧑🏽‍🔬', this)">🧑🏽‍🔬</div>
+        <div class="avatar-option" onclick="selectAvatar('🦊', this)">🦊</div>
+      </div>
+      <h3 style="font-size: 0.9rem; color: var(--accent-purple); margin-top: 15px; margin-bottom: 8px;">Filles</h3>
+      <div class="avatar-grid">
+        <div class="avatar-option" onclick="selectAvatar('👧🏽', this)">👧🏽</div>
+        <div class="avatar-option" onclick="selectAvatar('👩🏽‍🔬', this)">👩🏽‍🔬</div>
+        <div class="avatar-option" onclick="selectAvatar('🧕🏽', this)">🧕🏽</div>
+        <div class="avatar-option" onclick="selectAvatar('🦸🏽‍♀️', this)">🦸🏽‍♀️</div>
+        <div class="avatar-option" onclick="selectAvatar('🌸', this)">🌸</div>
+      </div>
+      <button class="btn-submit" style="margin-top: 20px;" onclick="validateAvatar()">Valider mon Avatar →</button>
+    </div>
+  </main>
+
+  <main id="levels-view" class="view">
+    <button class="back-btn" onclick="switchView('home-view')">← Retour</button>
+    <h2 class="section-title">Niveau Scolaire</h2>
+    <p class="section-subtitle">Programme Officiel Marocain</p>
+    <div class="grid-container">
+      <div class="card-item" onclick="loadExperiencesByLevel('Primaire')"><div class="card-icon">🎒</div><h3>Primaire (1AP à 6AP)</h3><p>Graine, Volcan, Circuit, Filtre...</p></div>
+      <div class="card-item" onclick="loadExperiencesByLevel('Collège')"><div class="card-icon">🧪</div><h3>Collège (1AC à 3AC)</h3><p>États de l'eau, pH, ADN...</p></div>
+      <div class="card-item" onclick="loadExperiencesByLevel('Lycée')"><div class="card-icon">⚛️</div><h3>Lycée (Tronc Commun à 2Bac)</h3><p>Pile, Photosynthèse, Titrage...</p></div>
+    </div>
+  </main>
+
+  <main id="exp-list-view" class="view">
+    <button class="back-btn" onclick="switchView('levels-view')">← Retour</button>
+    <h2 class="section-title" id="exp-list-title">Expériences</h2>
+    <p class="section-subtitle">Choisis ton atelier</p>
+    <div class="grid-container" id="exp-list-grid"></div>
+  </main>
+
+  <main id="lab-view" class="view" style="padding: 10px 15px;">
+    <div class="lab-container">
+      <div class="viewport-container viewport-3d">
+        <div class="experiment-hud" style="position: absolute; top: 10px; left: 10px; z-index: 10; background: rgba(15,23,42,0.9); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+          <span style="font-size: 0.7rem; color: var(--accent-cyan); font-weight: bold;" id="hud-lab-title">ATELIER 3D</span>
+          <div style="font-size: 0.6rem; color: var(--text-muted);">Touche le matériel pour progresser</div>
+        </div>
+        <div id="canvas-container"></div>
+      </div>
+
+      <div class="guide-panel">
+        <div class="guide-header">
+          <div class="guide-avatar">🤖</div>
+          <div>
+            <h3>Guide Pédagogique</h3>
+            <span style="font-size: 0.7rem; color: var(--text-muted);" id="guide-notion">Notion : -</span>
+          </div>
+        </div>
+        <div class="guide-message" id="guide-text">Chargement de l'expérience...</div>
+        <div style="font-size: 0.75rem; font-weight: 700;">Étapes :</div>
+        <div class="steps-checklist" id="steps-container"></div>
+        <button class="back-btn" style="margin-top: auto; width: 100%; text-align: center;" onclick="switchView('exp-list-view')">Retour</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODALS -->
+  <div id="login-modal" class="modal-overlay">
+    <div class="modal">
+      <button class="close-modal" onclick="closeModal('login-modal')">✕</button>
+      <h2>Connexion</h2>
+      <div class="form-group"><label>Code CNE / Massar</label><input type="text" id="login-cne" placeholder="ex: R130000000"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+      <button class="btn-submit" onclick="handleLogin()">Se connecter</button>
+    </div>
+  </div>
+
+  <div id="register-modal" class="modal-overlay">
+    <div class="modal">
+      <button class="close-modal" onclick="closeModal('register-modal')">✕</button>
+      <h2>Inscription</h2>
+      <div class="form-group"><label>Nom complet</label><input type="text" id="reg-name" placeholder="Nom et Prénom"></div>
+      <div class="form-group"><label>Code CNE / Massar</label><input type="text" id="reg-cne" placeholder="ex: R130000000"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="eleve@lab3d.ma"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="reg-pass" placeholder="••••••••"></div>
+      <button class="btn-submit" onclick="handleRegister()">Continuer →</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Lab3D. Laboratoire Virtuel Réaliste.</p>
+  </footer>
+
+  <script>
+    // PROGRAMME OFFICIEL ET RÉSULTATS 3D SPÉCIFIQUES ASSOCIÉS À CHAQUE EXPÉTRIENCE
+    const curriculumData = {
+      'Primaire': [
+        { id: 'haricot', name: '1AP : Graine de haricot 🌱', notion: 'Besoins des plantes', desc: 'Planter la graine de haricot dans le coton humide.', steps: ['Placer le gobelet et le coton', 'Ajouter la graine de haricot', 'Vaporiser l’eau (Résultat : Germination et feuilles)'], asset: 'cup_bean' },
+        { id: 'sel', name: '2AP : Eau et Sel 🧂', notion: 'Dissolution', desc: 'Mélanger l’eau et le sel dans le bécher.', steps: ['Verser le sel dans l’eau', 'Mélanger et observer la dissolution'], asset: 'beaker_salt' },
+        { id: 'volcan', name: '3AP : Le Volcan 🌋', notion: 'Réaction chimique', desc: 'Bicarbonate et vinaigre.', steps: ['Ajouter le bicarbonate de soude', 'Verser le vinaigre rouge (Résultat : Éruption de mousse)'], asset: 'volcan' },
+        { id: 'circuit', name: '4AP : Circuit Électrique 💡', notion: 'Électricité', desc: 'Connecter pile et ampoule.', steps: ['Relier les fils électriques', 'Fermer l’interrupteur (Résultat : Ampoule allumée)'], asset: 'circuit' },
+        { id: 'filtre', name: '5AP : Filtre à eau 🚰', notion: 'Filtration', desc: 'Sable, gravier et charbon.', steps: ['Installer les couches de filtration', 'Verser l’eau sale (Résultat : Eau claire récupérée)'], asset: 'filter' },
+        { id: 'serre', name: '6AP : Mini-serre 🌿', notion: 'Effet de serre', desc: 'Bouteille transparente.', steps: ['Installer la mini-serre', 'Observer la condensation solaire (Résultat)'], asset: 'greenhouse' }
+      ],
+      'Collège': [
+        { id: 'etats_eau', name: '1AC : États de l’eau 🧊', notion: 'Fusion & Évaporation', desc: 'Chauffer et condenser l’eau.', steps: ['Fondre les glaçons (Fusion)', 'Chauffer et condenser la vapeur (Résultat)'], asset: 'water_states' },
+        { id: 'ph_test', name: '2AC : Mesure du pH 🧪', notion: 'Acides et bases', desc: 'Tester différents liquides.', steps: ['Plonger le papier pH', 'Vérifier l’échelle (Résultat : Changement de couleur)'], asset: 'ph_scale' },
+        { id: 'adn', name: '3AC : Extraction d’ADN 🧬', notion: 'Molécules d’ADN', desc: 'Extraire l’ADN d’une banane.', steps: ['Broyer et filtrer l’échantillon', 'Ajouter l’alcool froid (Résultat : Filaments d’ADN)'], asset: 'dna_extract' }
+      ],
+      'Lycée': [
+        { id: 'pile_patate', name: 'Tronc Commun : Pile 🥔', notion: 'Électrochimie', desc: 'Pile avec pomme de terre et LED.', steps: ['Insérer les électrodes (Cu/Zn)', 'Alimenter la LED (Résultat : LED allumée)'], asset: 'potato_battery' },
+        { id: 'photosynthese', name: '1Bac : Photosynthèse 🍃', notion: 'Biologie végétale', desc: 'Lumière et obscurité.', steps: ['Exposer la plante à la lampe', 'Comparer avec la plante opaque (Résultat vert)'], asset: 'photosynthesis' },
+        { id: 'titrage', name: '2Bac : Titrage acido-basique ⚗️', notion: 'Chimie analytique', desc: 'Dosage de solution.', steps: ['Installer la burette graduée', 'Atteindre le virage coloré d’équivalence (Résultat)'], asset: 'titration' }
+      ]
+    };
+
+    let currentUser = JSON.parse(localStorage.getItem('lab3d_user')) || null;
+    let selectedAvatarIcon = '👦🏽';
+    let scene, camera, renderer, controls, raycaster, mouse;
+    let interactiveObjects = [];
+    let currentExpData = null;
+    let expStep = 0;
+    let activeEquipmentGroup = null;
+    let resultVisualPart = null;
+    let animationFrameId = null;
+    let gltfLoader = null;
+
+    function checkAuthAndStart() {
+      if (!currentUser) {
+        alert("Accès restreint ! Connecte-toi avec ton Code Massar pour entrer.");
+        openModal('register-modal');
+      } else {
+        switchView('levels-view');
+      }
+    }
+
+    function handleRegister() {
+      const name = document.getElementById('reg-name').value;
+      const cne = document.getElementById('reg-cne').value;
+      const email = document.getElementById('reg-email').value;
+      const pass = document.getElementById('reg-pass').value;
+      if(!name || !cne || !email || !pass) { alert("Remplis tous les champs."); return; }
+      currentUser = { name, cne, email, pass, avatar: '👦🏽' };
+      localStorage.setItem('lab3d_temp_user', JSON.stringify(currentUser));
+      closeModal('register-modal');
+      switchView('avatar-view');
+    }
+
+    function selectAvatar(avatarEmoji, element) {
+      document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      selectedAvatarIcon = avatarEmoji;
+    }
+
+    function validateAvatar() {
+      let tempUser = JSON.parse(localStorage.getItem('lab3d_temp_user'));
+      if(tempUser) {
+        tempUser.avatar = selectedAvatarIcon;
+        currentUser = tempUser;
+        localStorage.setItem('lab3d_user', JSON.stringify(currentUser));
+        localStorage.removeItem('lab3d_temp_user');
+      }
+      updateHeaderAuth();
+      alert("Bienvenue " + currentUser.name);
+      switchView('levels-view');
+    }
+
+    function handleLogin() {
+      const cne = document.getElementById('login-cne').value;
+      const pass = document.getElementById('login-pass').value;
+      if(!cne || !pass) { alert("Entre ton Code Massar."); return; }
+      currentUser = { name: "Élève (CNE: " + cne + ")", cne, avatar: '🧑🏽‍🔬' };
+      localStorage.setItem('lab3d_user', JSON.stringify(currentUser));
+      closeModal('login-modal');
+      updateHeaderAuth();
+      alert("Connexion réussie !");
+      switchView('levels-view');
+    }
+
+    function updateHeaderAuth() {
+      const headerAuth = document.getElementById('header-auth');
+      if(currentUser) {
+        headerAuth.innerHTML = `
+          <div class="user-badge-top">
+            <span style="font-size: 1.1rem;">${currentUser.avatar}</span>
+            <span style="font-size: 0.8rem; font-weight: 600;">${currentUser.name}</span>
+          </div>
+          <button class="btn btn-login" onclick="logout()">Sortir</button>
+        `;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('lab3d_user');
+      currentUser = null;
+      location.reload();
+    }
+
+    function switchView(viewId) {
+      if (viewId !== 'home-view' && !currentUser) {
+        alert("Accès refusé. Connecte-toi d'abord.");
+        openModal('register-modal');
+        return;
+      }
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      const currentActive = document.querySelector('.view.active');
+      if (currentActive && currentActive.id === viewId) return;
+      if (currentActive) currentActive.classList.remove('active');
+      
+      const nextView = document.getElementById(viewId);
+      if (nextView) {
+        nextView.classList.add('active');
+        gsap.fromTo(nextView, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 });
+        if (viewId === 'lab-view') {
+          setTimeout(init3DEnvironment, 150);
+        }
+      }
+    }
+
+    function loadExperiencesByLevel(levelName) {
+      const grid = document.getElementById('exp-list-grid');
+      document.getElementById('exp-list-title').textContent = "Programme - " + levelName;
+      grid.innerHTML = '';
+      curriculumData[levelName].forEach(exp => {
+        grid.innerHTML += `
+          <div class="card-item" onclick="startLabExperiment('${exp.id}')">
+            <div class="card-icon">🧪</div>
+            <h3>${exp.name}</h3>
+            <p><b>Notion :</b> ${exp.notion}</p>
+            <p style="margin-top: 4px; color: var(--accent-cyan); font-size: 0.75rem;">${exp.desc}</p>
+          </div>
+        `;
+      });
+      switchView('exp-list-view');
+    }
+
+    function startLabExperiment(expId) {
+      for (let level in curriculumData) {
+        let found = curriculumData[level].find(e => e.id === expId);
+        if (found) {
+          currentExpData = found;
+          break;
+        }
+      }
+      document.getElementById('hud-lab-title').textContent = currentExpData.name;
+      document.getElementById('guide-notion').textContent = "Notion : " + currentExpData.notion;
+      switchView('lab-view');
+    }
+
+    function init3DEnvironment() {
+      const container = document.getElementById('canvas-container');
+      container.innerHTML = '';
+      interactiveObjects = [];
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0f1d);
+      scene.fog = new THREE.FogExp2(0x0a0f1d, 0.03);
+
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || 300;
+
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.set(0, 3.5, 6);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      dirLight.position.set(5, 10, 5);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      // --- DÉCOR DE VRAI LABORATOIRE ---
+      const wallGeo = new THREE.PlaneGeometry(25, 15);
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+      const backWall = new THREE.Mesh(wallGeo, wallMat);
+      backWall.position.set(0, 4, -4.5);
+      scene.add(backWall);
+
+      const floorGeo = new THREE.PlaneGeometry(25, 25);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.4, metalness: 0.2 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -1.2;
+      scene.add(floor);
+
+      const shelfGeo = new THREE.BoxGeometry(7, 0.15, 1.2);
+      const shelfMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+      const shelf1 = new THREE.Mesh(shelfGeo, shelfMat); shelf1.position.set(0, 2.5, -3.9); scene.add(shelf1);
+      const shelf2 = new THREE.Mesh(shelfGeo, shelfMat); shelf2.position.set(0, 4.5, -3.9); scene.add(shelf2);
+
+      for(let i = -2.5; i <= 2.5; i += 0.8) {
+        if(Math.abs(i) < 0.5) continue;
+        const bottleGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.4, 16);
+        const bottleMat = new THREE.MeshPhysicalMaterial({ color: i > 0 ? 0xef4444 : 0x38bdf8, transparent: true, opacity: 0.8, transmission: 0.6 });
+        const decBottle = new THREE.Mesh(bottleGeo, bottleMat);
+        decBottle.position.set(i, 2.8, -3.9);
+        scene.add(decBottle);
+      }
+
+      const benchGeo = new THREE.BoxGeometry(8, 0.5, 4.5);
+      const benchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.1 });
+      const bench = new THREE.Mesh(benchGeo, benchMat);
+      bench.position.set(0, -0.95, 0);
+      bench.receiveShadow = true;
+      scene.add(bench);
+
+      const legGeo = new THREE.CylinderGeometry(0.1, 0.1, 2.2, 16);
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 });
+      [-3.6, 3.6].forEach(x => {
+        [-1.8, 1.8].forEach(z => {
+          const leg = new THREE.Mesh(legGeo, legMat);
+          leg.position.set(x, -2.1, z);
+          scene.add(leg);
+        });
+      });
+      // ---------------------------------
+
+      gltfLoader = new THREE.GLTFLoader();
+      loadSpecificExperimentEquipment();
+
+      container.addEventListener('pointerdown', onTableObjectClick);
+      window.addEventListener('resize', onWindowResize);
+
+      function animate() {
+        animationFrameId = requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('canvas-container');
+      if (!container || !renderer || !camera) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function loadSpecificExperimentEquipment() {
+      const stepsContainer = document.getElementById('steps-container');
+      stepsContainer.innerHTML = '';
+      expStep = 0;
+
+      document.getElementById('guide-text').textContent = "Étape 1 : Touche le matériel pour commencer l'expérience.";
+      
+      currentExpData.steps.forEach((st, idx) => {
+        stepsContainer.innerHTML += `<div class="step-item" id="step-${idx}"><div class="step-checkbox">${idx+1}</div> ${st}</div>`;
+      });
+
+      gltfLoader.load(
+        `models/${currentExpData.asset}.glb`,
+        (gltf) => {
+          activeEquipmentGroup = gltf.scene;
+          activeEquipmentGroup.scale.set(1.2, 1.2, 1.2);
+          activeEquipmentGroup.position.set(0, -0.4, 0);
+          scene.add(activeEquipmentGroup);
+          interactiveObjects.push(activeEquipmentGroup);
+        },
+        undefined,
+        (error) => {
+          activeEquipmentGroup = new THREE.Group();
+          resultVisualPart = new THREE.Group();
+
+          // MATÉRIEL SPÉCIFIQUE ET RÉSULTATS 3D VISUELS ASSOCIÉS
+          if (currentExpData.asset === 'cup_bean') {
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.4, 1.0, 32), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, transmission: 0.9 }));
+            const cotton = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.38, 0.3, 32), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+            cotton.position.y = -0.2;
+            activeEquipmentGroup.add(cup, cotton);
+
+            // Résultat : Pousse de haricot verte
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+            stem.position.y = 0.5;
+            const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+            leaf1.scale.set(1, 0.3, 0.5); leaf1.position.set(0.15, 0.7, 0);
+            resultVisualPart.add(stem, leaf1);
+
+          } else if (currentExpData.asset === 'volcan') {
+            const volcano = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.2, 32), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 }));
+            activeEquipmentGroup.add(volcano);
+
+            // Résultat : Coulée de lave moussante rouge
+            const lava = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.8, 32), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b }));
+            lava.position.y = 0.3;
+            resultVisualPart.add(lava);
+
+          } else if (currentExpData.asset === 'circuit') {
+            const board = new THREE.Mesh(new THREE.BoxGeometry(2, 0.1, 1.5), new THREE.MeshStandardMaterial({ color: 0x713f12 }));
+            const battery = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.8 }));
+            battery.rotation.z = Math.PI / 2; battery.position.set(-0.5, 0.2, 0);
+            activeEquipmentGroup.add(board, battery);
+
+            // Résultat : Ampoule allumée brillante
+            const bulbOn = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15 }));
+            bulbOn.position.set(0.5, 0.3, 0);
+            resultVisualPart.add(bulbOn);
+
+          } else if (currentExpData.asset === 'titration') {
+            const erlenmeyer = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.2, 0.9, 32), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, transmission: 0.9 }));
+            erlenmeyer.position.set(0, -0.1, 0);
+            activeEquipmentGroup.add(erlenmeyer);
+
+            // Résultat : Virage coloré rose fuchsia de l'équivalence
+            const liquidResult = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.3, 0.5, 32), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xbe123c }));
+            liquidResult.position.set(0, -0.3, 0);
+            resultVisualPart.add(liquidResult);
+
+          } else {
+            // Matériel standard avec résultat visuel coloré
+            const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.45, 1.2, 32), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, transmission: 0.9, roughness: 0.1 }));
+            activeEquipmentGroup.add(glass);
+
+            const genericResult = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.43, 0.7, 32), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 }));
+            genericResult.position.y = -0.25;
+            resultVisualPart.add(genericResult);
+          }
+
+          // Initialisation du résultat masqué (échelle à 0)
+          resultVisualPart.scale.set(0, 0, 0);
+          activeEquipmentGroup.add(resultVisualPart);
+
+          activeEquipmentGroup.position.set(0, -0.2, 0);
+          scene.add(activeEquipmentGroup);
+          interactiveObjects.push(activeEquipmentGroup);
+        }
+      );
+    }
+
+    function onTableObjectClick(event) {
+      if (!currentExpData) return;
+      if (expStep === 0) {
+        if (activeEquipmentGroup) {
+          gsap.to(activeEquipmentGroup.rotation, { y: activeEquipmentGroup.rotation.y + Math.PI / 2, duration: 0.5 });
+        }
+        markStepDone(0);
+        expStep = 1;
+        document.getElementById('guide-text').textContent = "Étape 2 : Super ! Touche à nouveau pour observer le résultat final de l'expérience.";
+      } else if (expStep === 1) {
+        if (resultVisualPart) {
+          // Affichage animé du résultat scientifique en 3D
+          gsap.to(resultVisualPart.scale, { x: 1, y: 1, z: 1, duration: 1, ease: "back.out(1.7)" });
+        }
+        markStepDone(1);
+        expStep = 2;
+        document.getElementById('guide-text').textContent = "Résultat validé avec succès 🎉 L'expérience est réussie sur la paillasse !";
+      }
+    }
+
+    function markStepDone(index) {
+      const stepElem = document.getElementById('step-' + index);
+      if (stepElem) {
+        stepElem.classList.add('completed');
+        stepElem.querySelector('.step-checkbox').textContent = "✓";
+      }
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.style.display = 'flex';
+      gsap.to(m, { opacity: 1, duration: 0.3 });
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      gsap.to(m, { opacity: 0, duration: 0.3, onComplete: () => m.style.display = 'none' });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateHeaderAuth();
+      gsap.fromTo("#home-view", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.8 });
+    });
+  </script>
+</body>
+</html>
