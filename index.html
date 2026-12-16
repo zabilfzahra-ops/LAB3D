@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Lab3D - Laboratoire Virtuel Réaliste Pédagogique</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Three.js, OrbitControls & GLTFLoader -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -25,7 +25,7 @@
       --border-glow: rgba(56, 189, 248, 0.3);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
 
     body {
       background-color: var(--bg-deep);
@@ -124,22 +124,22 @@
     }
 
     /* LABORATOIRE 3D */
-    .lab-container { display: flex; flex-direction: column; gap: 15px; width: 100%; height: calc(100vh - 100px); }
-    @media (min-width: 768px) { .lab-container { display: grid; grid-template-columns: 1fr 300px; height: 75vh; } }
+    .lab-container { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    @media (min-width: 900px) { .lab-container { display: grid; grid-template-columns: 1fr 320px; height: calc(100vh - 110px); height: calc(100dvh - 110px); min-height: 480px; } }
 
     .viewport-3d {
       background: #04060f; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
-      position: relative; width: 100%; height: 320px; flex: 1; min-height: 280px; overflow: hidden;
+      position: relative; width: 100%; height: 62vh; height: 62svh; min-height: 320px; overflow: hidden; flex: none;
     }
-    @media (min-width: 768px) { .viewport-3d { height: 100%; } }
+    @media (min-width: 900px) { .viewport-3d { height: 100%; min-height: 0; } }
 
     #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; touch-action: none; }
 
     .guide-panel {
       background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px;
-      padding: 16px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(20px); max-height: 250px; overflow-y: auto;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(20px); overflow-y: auto;
     }
-    @media (min-width: 768px) { .guide-panel { max-height: none; height: 100%; } }
+    @media (min-width: 900px) { .guide-panel { max-height: none; height: 100%; } }
 
     .guide-header { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 8px; }
     .guide-avatar { font-size: 1.5rem; }
@@ -160,6 +160,77 @@
     .form-group input { width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 8px; color: white; font-size: 0.9rem; outline: none; }
     .btn-submit { width: 100%; background: linear-gradient(135deg, var(--primary-glow), var(--accent-cyan)); color: white; padding: 10px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer; margin-top: 4px; }
     .close-modal { position: absolute; top: 14px; right: 14px; background: none; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
+
+
+    /* ---------- Niveaux du primaire ---------- */
+    .levels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; width: 100%; }
+    .level-card { position: relative; border-radius: 18px; padding: 18px 12px 14px; text-align: center; cursor: pointer; border: 2px solid rgba(255,255,255,0.12); transition: transform .25s, box-shadow .25s; color: #0f172a; }
+    .level-card:hover, .level-card:focus-visible { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,.35); outline: none; }
+    .level-card .lv-num { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .level-card .lv-icon { font-size: 1.8rem; margin: 6px 0; }
+    .level-card .lv-ar { font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 1rem; }
+    .level-card .lv-fr { font-size: .8rem; opacity: .8; }
+    .level-card .lv-count { margin-top: 8px; display: inline-block; font-size: .7rem; font-weight: 700; background: rgba(255,255,255,.6); padding: 3px 10px; border-radius: 12px; }
+    .other-cycles { width: 100%; margin-top: 28px; }
+    .other-cycles h3 { font-size: .95rem; color: var(--text-muted); margin-bottom: 10px; text-align: center; }
+    .badge-new { position: absolute; top: 10px; right: 10px; background: #22c55e; color: #052e16; font-size: .65rem; font-weight: 800; padding: 3px 8px; border-radius: 10px; }
+    .badge-done { position: absolute; top: 10px; left: 10px; background: #facc15; color: #422006; font-size: .65rem; font-weight: 800; padding: 3px 8px; border-radius: 10px; }
+    .card-item { position: relative; }
+    .card-item .exp-ar { font-family: 'Cairo', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 2px; }
+    .card-item.soon { cursor: default; opacity: .55; border-style: dashed; }
+    .card-item.soon:hover { transform: none; border-color: rgba(255,255,255,0.08); box-shadow: none; }
+    .soon-tag { display: inline-block; margin-top: 6px; font-size: .7rem; color: var(--accent-purple); font-weight: 700; }
+
+    /* ---------- Guide bilingue ---------- */
+    .msg-ar { font-family: 'Cairo', sans-serif; font-size: 1.05rem; font-weight: 700; line-height: 1.6; color: #fff; }
+    .msg-fr { font-size: .85rem; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+    .speak-btn { margin-top: 8px; background: rgba(56,189,248,.15); border: 1px solid var(--border-glow); color: var(--accent-cyan); border-radius: 10px; padding: 6px 10px; font-size: .78rem; cursor: pointer; }
+    .step-ar { font-family: 'Cairo', sans-serif; font-weight: 700; font-size: .9rem; }
+    .step-fr { font-size: .72rem; color: var(--text-muted); }
+    .step-item.current { border-color: var(--accent-cyan); background: rgba(56,189,248,.1); }
+    .step-item.completed .step-fr { color: #6ee7b7; }
+    .lab-nav { display: flex; gap: 8px; margin-top: auto; }
+    .lab-nav .back-btn { flex: 1; margin: 0; text-align: center; align-self: stretch; }
+
+    /* ---------- Boutons par-dessus la scène 3D ---------- */
+    #lab-overlay { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 10px; }
+    #lab-overlay > * { pointer-events: auto; }
+    #lab-overlay:has(> .ov-btn:only-child) { align-items: flex-end; }
+    .ov-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .ov-btn { border: none; border-radius: 14px; padding: 12px 16px; font-weight: 800; font-size: .9rem; cursor: pointer; min-height: 48px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+    .ov-btn.main { background: linear-gradient(135deg, #facc15, #f97316); color: #431407; }
+    .ov-btn.main:disabled { filter: grayscale(.8); opacity: .6; cursor: not-allowed; }
+    .ov-btn.ghost { background: rgba(255,255,255,.92); color: #0f172a; }
+    .day-card { background: rgba(255,255,255,.93); color: #0f172a; border-radius: 14px; padding: 8px 14px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.2); max-width: 92%; }
+    .day-num { font-weight: 800; font-size: 1rem; }
+    .day-note { font-family: 'Cairo', sans-serif; font-size: .9rem; }
+    .day-note small { font-family: 'Outfit', sans-serif; color: #475569; }
+    .experiment-hud { max-width: calc(100% - 20px); }
+
+    /* ---------- Téléphone ---------- */
+    @media (max-width: 640px) {
+      header { padding: 10px 12px; gap: 8px; }
+      .nav-links { display: none; }
+      .logo-text { font-size: 1rem; }
+      .btn { padding: 6px 10px; font-size: .75rem; }
+      .user-badge-top span:last-child { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .view { padding: 14px 10px; }
+      .hero h1 { font-size: 1.9rem; }
+      .grid-container { grid-template-columns: 1fr; }
+      .levels-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .level-card { padding: 14px 8px 12px; }
+      .level-card .lv-num { font-size: 2rem; }
+      .ov-btn { padding: 10px 12px; font-size: .8rem; }
+      .ov-btn span { display: inline-block; max-width: 140px; }
+      #lab-view { padding: 6px 6px !important; }
+      footer { display: none; }
+      .day-card { padding: 5px 10px; }
+      .day-num { font-size: .85rem; }
+      .day-note { font-size: .78rem; line-height: 1.3; }
+      .ov-btn { min-height: 42px; }
+      .ov-row { flex-wrap: nowrap; }
+      .ov-btn span { font-size: .7rem; max-width: 110px; }
+    }
 
     footer { text-align: center; padding: 12px; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); }
   </style>
@@ -214,17 +285,21 @@
 
   <main id="levels-view" class="view">
     <button class="back-btn" onclick="switchView('home-view')">← Retour</button>
-    <h2 class="section-title">Niveau Scolaire</h2>
-    <p class="section-subtitle">Programme Officiel Marocain</p>
-    <div class="grid-container">
-      <div class="card-item" onclick="loadExperiencesByLevel('Primaire')"><div class="card-icon">🎒</div><h3>Primaire (1AP à 6AP)</h3><p>Graine, Volcan, Circuit, Filtre...</p></div>
-      <div class="card-item" onclick="loadExperiencesByLevel('Collège')"><div class="card-icon">🧪</div><h3>Collège (1AC à 3AC)</h3><p>États de l'eau, pH, ADN...</p></div>
-      <div class="card-item" onclick="loadExperiencesByLevel('Lycée')"><div class="card-icon">⚛️</div><h3>Lycée (Tronc Commun à 2Bac)</h3><p>Pile, Photosynthèse, Titrage...</p></div>
+    <h2 class="section-title">اختر مستواك · Choisis ton niveau</h2>
+    <p class="section-subtitle">Enseignement primaire – Programme marocain d'éveil scientifique (النشاط العلمي)</p>
+    <div class="levels-grid" id="primary-levels-grid"></div>
+
+    <div class="other-cycles">
+      <h3>Autres cycles (prototype)</h3>
+      <div class="grid-container">
+        <div class="card-item" onclick="loadExperiencesByLevel('Collège')"><div class="card-icon">🧪</div><h3>Collège (1AC à 3AC)</h3><p>États de l'eau, pH, ADN...</p></div>
+        <div class="card-item" onclick="loadExperiencesByLevel('Lycée')"><div class="card-icon">⚛️</div><h3>Lycée (Tronc Commun à 2Bac)</h3><p>Pile, Photosynthèse, Titrage...</p></div>
+      </div>
     </div>
   </main>
 
   <main id="exp-list-view" class="view">
-    <button class="back-btn" onclick="switchView('levels-view')">← Retour</button>
+    <button class="back-btn" onclick="switchView('levels-view')">← Retour aux niveaux</button>
     <h2 class="section-title" id="exp-list-title">Expériences</h2>
     <p class="section-subtitle">Choisis ton atelier</p>
     <div class="grid-container" id="exp-list-grid"></div>
@@ -235,9 +310,10 @@
       <div class="viewport-container viewport-3d">
         <div class="experiment-hud" style="position: absolute; top: 10px; left: 10px; z-index: 10; background: rgba(15,23,42,0.9); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
           <span style="font-size: 0.7rem; color: var(--accent-cyan); font-weight: bold;" id="hud-lab-title">ATELIER 3D</span>
-          <div style="font-size: 0.6rem; color: var(--text-muted);">Touche le matériel pour progresser</div>
+          <div style="font-size: 0.6rem; color: var(--text-muted);" id="hud-lab-hint">Touche le matériel pour progresser</div>
         </div>
         <div id="canvas-container"></div>
+        <div id="lab-overlay"></div>
       </div>
 
       <div class="guide-panel">
@@ -251,7 +327,10 @@
         <div class="guide-message" id="guide-text">Chargement de l'expérience...</div>
         <div style="font-size: 0.75rem; font-weight: 700;">Étapes :</div>
         <div class="steps-checklist" id="steps-container"></div>
-        <button class="back-btn" style="margin-top: auto; width: 100%; text-align: center;" onclick="switchView('exp-list-view')">Retour</button>
+        <div class="lab-nav">
+          <button class="back-btn" onclick="switchView('exp-list-view')">← Retour</button>
+          <button class="back-btn" id="next-exp-btn" onclick="goToNextExperiment()">Expérience suivante →</button>
+        </div>
       </div>
     </div>
   </main>
@@ -283,15 +362,29 @@
     <p>&copy; 2026 Lab3D. Laboratoire Virtuel Réaliste.</p>
   </footer>
 
+  <script src="js/lab-decor.js"></script>
+  <script src="js/plantation.js"></script>
   <script>
     // PROGRAMME OFFICIEL ET RÉSULTATS 3D SPÉCIFIQUES ASSOCIÉS À CHAQUE EXPÉTRIENCE
     const curriculumData = {
-      'Primaire': [
+      // Primaire : un espace par niveau (1AP → 6AP)
+      '1AP': [
+        { id: 'plantation', engine: 'plantation', isNew: true, name: '1AP : زرع النبتة – Plantation 🪴', nameAr: 'زرع النبتة', nameFr: "Planter une graine et l'observer pousser", notion: 'Besoins des plantes (eau, terre, lumière)', desc: 'Pot, terre, graine, eau, pelle : plante ta graine et observe‑la grandir jour après jour.', steps: ['Choisir le pot', 'Mettre la terre', 'Placer la graine', 'Arroser', 'Observer la croissance'] },
         { id: 'haricot', name: '1AP : Graine de haricot 🌱', notion: 'Besoins des plantes', desc: 'Planter la graine de haricot dans le coton humide.', steps: ['Placer le gobelet et le coton', 'Ajouter la graine de haricot', 'Vaporiser l’eau (Résultat : Germination et feuilles)'], asset: 'cup_bean' },
+      ],
+      '2AP': [
         { id: 'sel', name: '2AP : Eau et Sel 🧂', notion: 'Dissolution', desc: 'Mélanger l’eau et le sel dans le bécher.', steps: ['Verser le sel dans l’eau', 'Mélanger et observer la dissolution'], asset: 'beaker_salt' },
+      ],
+      '3AP': [
         { id: 'volcan', name: '3AP : Le Volcan 🌋', notion: 'Réaction chimique', desc: 'Bicarbonate et vinaigre.', steps: ['Ajouter le bicarbonate de soude', 'Verser le vinaigre rouge (Résultat : Éruption de mousse)'], asset: 'volcan' },
+      ],
+      '4AP': [
         { id: 'circuit', name: '4AP : Circuit Électrique 💡', notion: 'Électricité', desc: 'Connecter pile et ampoule.', steps: ['Relier les fils électriques', 'Fermer l’interrupteur (Résultat : Ampoule allumée)'], asset: 'circuit' },
+      ],
+      '5AP': [
         { id: 'filtre', name: '5AP : Filtre à eau 🚰', notion: 'Filtration', desc: 'Sable, gravier et charbon.', steps: ['Installer les couches de filtration', 'Verser l’eau sale (Résultat : Eau claire récupérée)'], asset: 'filter' },
+      ],
+      '6AP': [
         { id: 'serre', name: '6AP : Mini-serre 🌿', notion: 'Effet de serre', desc: 'Bouteille transparente.', steps: ['Installer la mini-serre', 'Observer la condensation solaire (Résultat)'], asset: 'greenhouse' }
       ],
       'Collège': [
@@ -305,6 +398,50 @@
         { id: 'titrage', name: '2Bac : Titrage acido-basique ⚗️', notion: 'Chimie analytique', desc: 'Dosage de solution.', steps: ['Installer la burette graduée', 'Atteindre le virage coloré d’équivalence (Résultat)'], asset: 'titration' }
       ]
     };
+
+    // Compatibilité : l'ancienne clé « Primaire » regroupe toujours toutes les expériences du primaire
+    curriculumData['Primaire'] = ['1AP','2AP','3AP','4AP','5AP','6AP'].reduce((all, k) => all.concat(curriculumData[k]), []);
+
+    const primaryLevels = [
+      { key: '1AP', num: '1', ar: 'السنة الأولى ابتدائي', fr: '1ère année primaire', icon: '🌱', bg: 'linear-gradient(160deg,#bbf7d0,#4ade80)' },
+      { key: '2AP', num: '2', ar: 'السنة الثانية ابتدائي', fr: '2ème année primaire', icon: '💧', bg: 'linear-gradient(160deg,#bae6fd,#38bdf8)' },
+      { key: '3AP', num: '3', ar: 'السنة الثالثة ابتدائي', fr: '3ème année primaire', icon: '🧲', bg: 'linear-gradient(160deg,#fde68a,#fbbf24)' },
+      { key: '4AP', num: '4', ar: 'السنة الرابعة ابتدائي', fr: '4ème année primaire', icon: '💡', bg: 'linear-gradient(160deg,#fed7aa,#fb923c)' },
+      { key: '5AP', num: '5', ar: 'السنة الخامسة ابتدائي', fr: '5ème année primaire', icon: '🌈', bg: 'linear-gradient(160deg,#e9d5ff,#c084fc)' },
+      { key: '6AP', num: '6', ar: 'السنة السادسة ابتدائي', fr: '6ème année primaire', icon: '🔥', bg: 'linear-gradient(160deg,#fecdd3,#fb7185)' }
+    ];
+
+    // Expériences proposées (en attente de validation), affichées « Bientôt »
+    const upcomingExperiments = {
+      '1AP': [ ['ماذا تحتاج النبتة؟', 'Ce dont la plante a besoin'], ['الدفع والجذب', 'Pousser et tirer un objet'] ],
+      '2AP': [ ['صلب أم سائل؟', 'Solide ou liquide ?'], ['دورة حياة الفاصوليا', 'Cycle de vie du haricot'] ],
+      '3AP': [ ['الهواء موجود', "L'air existe (seringue, bouteille)"], ['الخلائط والترشيح', 'Mélanges, décantation, filtration'], ['المغناطيس', 'Les aimants et la boussole'] ],
+      '4AP': [ ['موصل أم عازل؟', 'Conducteur ou isolant ?'], ['انتقال الحرارة', 'Transfert de chaleur'] ],
+      '5AP': [ ['الذوبان', 'La dissolution'], ['تحليل الضوء', 'Décomposer la lumière (prisme)'], ['التوازن', "L'équilibre"] ],
+      '6AP': [ ['مكونات الهواء', "Composition de l'air (bougie)"], ['مثلث الاحتراق', 'Le triangle du feu'], ['قانون الرافعة', 'La loi du levier'] ]
+    };
+
+    let currentLevelKey = null;
+    const doneExperiments = JSON.parse(localStorage.getItem('lab3d_done') || '[]');
+    function markExperimentDone(id) {
+      if (!doneExperiments.includes(id)) { doneExperiments.push(id); localStorage.setItem('lab3d_done', JSON.stringify(doneExperiments)); }
+    }
+    window.markExperimentDone = markExperimentDone;
+
+    function renderPrimaryLevels() {
+      const grid = document.getElementById('primary-levels-grid');
+      if (!grid) return;
+      grid.innerHTML = primaryLevels.map(l => {
+        const n = curriculumData[l.key].length;
+        return `<div class="level-card" tabindex="0" role="button" style="background:${l.bg}" onclick="loadExperiencesByLevel('${l.key}')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('${l.key}')">
+          <div class="lv-num">${l.num}<small style="font-size:.9rem">AP</small></div>
+          <div class="lv-icon">${l.icon}</div>
+          <div class="lv-ar" dir="rtl">${l.ar}</div>
+          <div class="lv-fr">${l.fr}</div>
+          <div class="lv-count">${n} expérience${n > 1 ? 's' : ''}</div>
+        </div>`;
+      }).join('');
+    }
 
     let currentUser = JSON.parse(localStorage.getItem('lab3d_user')) || null;
     let selectedAvatarIcon = '👦🏽';
@@ -398,6 +535,8 @@
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
       }
+      if (viewId !== 'lab-view' && window.PlantationLab) PlantationLab.stop();
+      if (viewId === 'levels-view') renderPrimaryLevels();
       const currentActive = document.querySelector('.view.active');
       if (currentActive && currentActive.id === viewId) return;
       if (currentActive) currentActive.classList.remove('active');
@@ -413,23 +552,50 @@
     }
 
     function loadExperiencesByLevel(levelName) {
+      currentLevelKey = levelName;
       const grid = document.getElementById('exp-list-grid');
-      document.getElementById('exp-list-title').textContent = "Programme - " + levelName;
+      const meta = primaryLevels.find(l => l.key === levelName);
+      document.getElementById('exp-list-title').textContent = meta ? `${meta.ar} · ${meta.fr}` : "Programme - " + levelName;
       grid.innerHTML = '';
       curriculumData[levelName].forEach(exp => {
+        const done = doneExperiments.includes(exp.id);
         grid.innerHTML += `
           <div class="card-item" onclick="startLabExperiment('${exp.id}')">
-            <div class="card-icon">🧪</div>
-            <h3>${exp.name}</h3>
+            ${exp.isNew ? '<span class="badge-new">3D interactif</span>' : ''}
+            ${done ? '<span class="badge-done">✓ Réussie</span>' : ''}
+            <div class="card-icon">${exp.engine ? '🪴' : '🧪'}</div>
+            ${exp.nameAr ? `<div class="exp-ar" dir="rtl">${exp.nameAr}</div><h3>${exp.nameFr}</h3>` : `<h3>${exp.name}</h3>`}
             <p><b>Notion :</b> ${exp.notion}</p>
             <p style="margin-top: 4px; color: var(--accent-cyan); font-size: 0.75rem;">${exp.desc}</p>
           </div>
         `;
       });
+      (upcomingExperiments[levelName] || []).forEach(u => {
+        grid.innerHTML += `
+          <div class="card-item soon">
+            <div class="card-icon">🔒</div>
+            <div class="exp-ar" dir="rtl">${u[0]}</div>
+            <h3>${u[1]}</h3>
+            <span class="soon-tag">Bientôt · قريبا</span>
+          </div>`;
+      });
       switchView('exp-list-view');
     }
 
-    function startLabExperiment(expId) {
+    function goToNextExperiment() {
+      if (!currentExpData) return;
+      let levelKey = currentLevelKey;
+      if (!levelKey || !curriculumData[levelKey].some(e => e.id === currentExpData.id)) {
+        levelKey = Object.keys(curriculumData).find(k => k !== 'Primaire' && curriculumData[k].some(e => e.id === currentExpData.id));
+      }
+      const list = curriculumData[levelKey];
+      const i = list.findIndex(e => e.id === currentExpData.id);
+      const next = list[(i + 1) % list.length];
+      if (next.id === currentExpData.id) { switchView('exp-list-view'); return; }
+      startLabExperiment(next.id, true);
+    }
+
+    function startLabExperiment(expId, reload) {
       for (let level in curriculumData) {
         let found = curriculumData[level].find(e => e.id === expId);
         if (found) {
@@ -439,17 +605,52 @@
       }
       document.getElementById('hud-lab-title').textContent = currentExpData.name;
       document.getElementById('guide-notion').textContent = "Notion : " + currentExpData.notion;
+      document.getElementById('hud-lab-hint').textContent = currentExpData.engine
+        ? 'Glisse les objets avec la souris ou le doigt · اسحب الأدوات'
+        : 'Touche le matériel pour progresser';
+      const nextBtn = document.getElementById('next-exp-btn');
+      if (nextBtn) {
+        const lk = currentLevelKey && curriculumData[currentLevelKey] && curriculumData[currentLevelKey].some(e => e.id === expId) ? currentLevelKey : null;
+        nextBtn.style.display = lk && curriculumData[lk].length > 1 ? '' : 'none';
+      }
+      if (reload && document.getElementById('lab-view').classList.contains('active')) {
+        init3DEnvironment();
+        return;
+      }
       switchView('lab-view');
     }
 
+    let labFrameHooks = [];
+    let labClock = null;
+    let labDecor = null;
+
+    function disposeLab() {
+      if (window.PlantationLab) PlantationLab.stop();
+      if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
+      const container = document.getElementById('canvas-container');
+      if (container) container.removeEventListener('pointerdown', onTableObjectClick);
+      window.removeEventListener('resize', onWindowResize);
+      if (controls) { controls.dispose(); controls = null; }
+      if (scene) {
+        scene.traverse(o => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+        });
+      }
+      if (renderer) { renderer.dispose(); renderer.forceContextLoss(); renderer = null; }
+      labFrameHooks = [];
+      activeEquipmentGroup = null;
+      resultVisualPart = null;
+    }
+
     function init3DEnvironment() {
+      // On libère l'ancienne scène : sur téléphone, le nombre de contextes WebGL est limité
+      disposeLab();
       const container = document.getElementById('canvas-container');
       container.innerHTML = '';
       interactiveObjects = [];
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0a0f1d);
-      scene.fog = new THREE.FogExp2(0x0a0f1d, 0.03);
 
       const width = container.clientWidth || window.innerWidth;
       const height = container.clientHeight || 300;
@@ -457,79 +658,48 @@
       camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
       camera.position.set(0, 3.5, 6);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600;
+      renderer = new THREE.WebGLRenderer({ antialias: !isSmall || window.devicePixelRatio < 2, powerPreference: "high-performance" });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSmall ? 1.75 : 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.minDistance = 3;
+      controls.maxDistance = 14;
 
       raycaster = new THREE.Raycaster();
       mouse = new THREE.Vector2();
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
-      dirLight.position.set(5, 10, 5);
-      dirLight.castShadow = true;
-      scene.add(dirLight);
-
-      // --- DÉCOR DE VRAI LABORATOIRE ---
-      const wallGeo = new THREE.PlaneGeometry(25, 15);
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      const backWall = new THREE.Mesh(wallGeo, wallMat);
-      backWall.position.set(0, 4, -4.5);
-      scene.add(backWall);
-
-      const floorGeo = new THREE.PlaneGeometry(25, 25);
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.4, metalness: 0.2 });
-      const floor = new THREE.Mesh(floorGeo, floorMat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -1.2;
-      scene.add(floor);
-
-      const shelfGeo = new THREE.BoxGeometry(7, 0.15, 1.2);
-      const shelfMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
-      const shelf1 = new THREE.Mesh(shelfGeo, shelfMat); shelf1.position.set(0, 2.5, -3.9); scene.add(shelf1);
-      const shelf2 = new THREE.Mesh(shelfGeo, shelfMat); shelf2.position.set(0, 4.5, -3.9); scene.add(shelf2);
-
-      for(let i = -2.5; i <= 2.5; i += 0.8) {
-        if(Math.abs(i) < 0.5) continue;
-        const bottleGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.4, 16);
-        const bottleMat = new THREE.MeshPhysicalMaterial({ color: i > 0 ? 0xef4444 : 0x38bdf8, transparent: true, opacity: 0.8, transmission: 0.6 });
-        const decBottle = new THREE.Mesh(bottleGeo, bottleMat);
-        decBottle.position.set(i, 2.8, -3.9);
-        scene.add(decBottle);
-      }
-
-      const benchGeo = new THREE.BoxGeometry(8, 0.5, 4.5);
-      const benchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.1 });
-      const bench = new THREE.Mesh(benchGeo, benchMat);
-      bench.position.set(0, -0.95, 0);
-      bench.receiveShadow = true;
-      scene.add(bench);
-
-      const legGeo = new THREE.CylinderGeometry(0.1, 0.1, 2.2, 16);
-      const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 });
-      [-3.6, 3.6].forEach(x => {
-        [-1.8, 1.8].forEach(z => {
-          const leg = new THREE.Mesh(legGeo, legMat);
-          leg.position.set(x, -2.1, z);
-          scene.add(leg);
-        });
-      });
+      // --- DÉCOR D'UN VRAI LABORATOIRE SCOLAIRE (js/lab-decor.js) ---
+      labDecor = LabDecor.build(scene);
       // ---------------------------------
 
       gltfLoader = new THREE.GLTFLoader();
-      loadSpecificExperimentEquipment();
+      labClock = new THREE.Clock();
 
-      container.addEventListener('pointerdown', onTableObjectClick);
+      if (currentExpData.engine === 'plantation') {
+        document.getElementById('steps-container').innerHTML = '';
+        PlantationLab.start({
+          scene, camera, renderer, controls, container, decor: labDecor,
+          onFrame: fn => labFrameHooks.push(fn)
+        });
+      } else {
+        document.getElementById('lab-overlay').innerHTML = '';
+        loadSpecificExperimentEquipment();
+        container.addEventListener('pointerdown', onTableObjectClick);
+      }
       window.addEventListener('resize', onWindowResize);
 
       function animate() {
         animationFrameId = requestAnimationFrame(animate);
+        const dt = Math.min(labClock.getDelta(), 0.05);
+        const t = labClock.elapsedTime;
+        labFrameHooks.forEach(fn => fn(dt, t));
         controls.update();
         renderer.render(scene, camera);
       }
@@ -541,9 +711,11 @@
       if (!container || !renderer || !camera) return;
       const width = container.clientWidth;
       const height = container.clientHeight;
+      if (!width || !height) return;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      if (window.PlantationLab) PlantationLab.onResize();
     }
 
     function loadSpecificExperimentEquipment() {
@@ -637,7 +809,7 @@
     }
 
     function onTableObjectClick(event) {
-      if (!currentExpData) return;
+      if (!currentExpData || currentExpData.engine) return;
       if (expStep === 0) {
         if (activeEquipmentGroup) {
           gsap.to(activeEquipmentGroup.rotation, { y: activeEquipmentGroup.rotation.y + Math.PI / 2, duration: 0.5 });
@@ -677,6 +849,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       updateHeaderAuth();
+      renderPrimaryLevels();
       gsap.fromTo("#home-view", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.8 });
     });
   </script>
