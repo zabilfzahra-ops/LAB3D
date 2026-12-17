@@ -446,10 +446,10 @@
         </div>
       </div>
       <div class="hh-cards">
-        <div class="hh-card" style="background:linear-gradient(160deg,#bbf7d0,#22c55e)"><span>🪴</span><b>Planter une graine</b><small>1AP</small></div>
-        <div class="hh-card" style="background:linear-gradient(160deg,#bae6fd,#38bdf8)"><span>🛟</span><b>Flotte ou coule ?</b><small>2AP</small></div>
-        <div class="hh-card" style="background:linear-gradient(160deg,#fed7aa,#fb923c)"><span>🔌</span><b>Conducteur ou isolant ?</b><small>4AP</small></div>
-        <div class="hh-card" style="background:linear-gradient(160deg,#fecaca,#f87171)"><span>🕯️</span><b>La bougie sous le bocal</b><small>6AP</small></div>
+        <div class="hh-card" style="background:linear-gradient(160deg,#bbf7d0,#22c55e)"><span class="hh-ic" data-icon="plantation"></span><b>Planter une graine</b><small>1AP</small></div>
+        <div class="hh-card" style="background:linear-gradient(160deg,#bae6fd,#38bdf8)"><span class="hh-ic" data-icon="flotte"></span><b>Flotte ou coule ?</b><small>2AP</small></div>
+        <div class="hh-card" style="background:linear-gradient(160deg,#fed7aa,#fb923c)"><span class="hh-ic" data-icon="conducteur"></span><b>Conducteur ou isolant ?</b><small>4AP</small></div>
+        <div class="hh-card" style="background:linear-gradient(160deg,#fecaca,#f87171)"><span class="hh-ic" data-icon="bougie"></span><b>La bougie sous le bocal</b><small>6AP</small></div>
       </div>
     </section>
   </main>
@@ -687,13 +687,14 @@
   <script src="js/kit-models.js"></script>
   <script src="js/lab-kit.js"></script>
   <script src="js/experiments-primaire.js"></script>
+  <script src="js/exp-icons.js"></script>
   <script src="js/quiz.js"></script>
   <script>
     // PROGRAMME OFFICIEL ET RÉSULTATS 3D SPÉCIFIQUES ASSOCIÉS À CHAQUE EXPÉTRIENCE
     const curriculumData = {
       // Primaire : un espace par niveau (1AP → 6AP)
       '1AP': [
-        { id: 'plantation', engine: 'plantation', isNew: true, name: '1AP : زرع النبتة – Plantation 🪴', nameAr: 'زرع النبتة', nameFr: "Planter une graine et l'observer pousser", notion: 'Besoins des plantes (eau, terre, lumière)', desc: 'Pot, terre, graine, eau, pelle : plante ta graine et observe‑la grandir jour après jour.', steps: ['Choisir le pot', 'Mettre la terre', 'Placer la graine', 'Arroser', 'Observer la croissance'] },
+        { id: 'plantation', engine: 'plantation', isNew: true, name: '1AP : زرع النبتة – Plantation', nameAr: 'زرع النبتة', nameFr: "Planter une graine et l'observer pousser", notion: 'Besoins des plantes (eau, terre, lumière)', desc: 'Pot, terre, graine, eau, pelle : plante ta graine et observe‑la grandir jour après jour.', steps: ['Choisir le pot', 'Mettre la terre', 'Placer la graine', 'Arroser', 'Observer la croissance'] },
         { id: 'haricot', name: '1AP : Graine de haricot 🌱', notion: 'Besoins des plantes', desc: 'Planter la graine de haricot dans le coton humide.', steps: ['Placer le gobelet et le coton', 'Ajouter la graine de haricot', 'Vaporiser l’eau (Résultat : Germination et feuilles)'], asset: 'cup_bean' },
       ],
       '2AP': [
@@ -907,7 +908,7 @@
       const strip = document.getElementById('exp3d-list');
       if (strip) strip.innerHTML = primaryLevels.filter(l => isUnlocked(l.key)).flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e =>
         `<button class="exp3d-chip ${progressMap[e.id] ? 'ok' : ''}" style="--bg:${l.bg}" onclick="currentLevelKey='${l.key}';startLabExperiment('${e.id}')">
-          <span class="exp3d-lv">${l.key}</span><span class="exp3d-ic">${e.icon || '🪴'}</span>
+          <span class="exp3d-lv">${l.key}</span><span class="exp3d-ic">${expIcon(e)}</span>
           <span class="exp3d-nm"><span dir="rtl">${e.nameAr}</span><small>${e.nameFr}</small></span>${progressMap[e.id] ? '<span class="exp3d-ok">✓</span>' : ''}</button>`)).join('');
       grid.innerHTML = primaryLevels.map(l => {
         const n = curriculumData[l.key].length;
@@ -1117,9 +1118,9 @@
           ${primaryLevels.map(l => `<option value="${l.key}" ${filter === l.key ? 'selected' : ''}>${l.key}</option>`).join('')}
         </select></label><span>${students.length} élève${students.length > 1 ? 's' : ''}</span></div>
         <div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>Élève</th><th>Niveau</th><th>Total</th>
-          ${exps.map(e => `<th title="${esc(e.nameFr || e.name)}"><div>${e.level}<br>${esc(e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'))}</div></th>`).join('')}</tr></thead>
+          ${exps.map(e => `<th title="${esc(e.nameFr || e.name)}"><div>${e.level}<br>${expIcon(e)}</div></th>`).join('')}</tr></thead>
           <tbody>${rows || `<tr><td colspan="${exps.length + 3}">Aucun élève inscrit pour l’instant.</td></tr>`}</tbody></table></div>
-        <div class="teacher-legend">${exps.map(e => `<span>${e.level} ${esc(e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'))} ${esc(e.nameFr || e.name)}</span>`).join('')}</div>`;
+        <div class="teacher-legend">${exps.map(e => `<span>${e.level} ${expIcon(e)} ${esc(e.nameFr || e.name)}</span>`).join('')}</div>`;
     }
 
     /* ---------- Administrateur ---------- */
@@ -1263,7 +1264,7 @@
 
     /* ---------- Tableau de bord élève ---------- */
     function all3D() { return primaryLevels.filter(l => isUnlocked(l.key)).flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e => ({ ...e, level: l.key, lv: l }))); }
-    function expIcon(e) { return e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'); }
+    function expIcon(e) { return (window.expSvg && expSvg(e.id)) || e.icon || '🧪'; }
     function openExp(level, id) { currentLevelKey = level; startLabExperiment(id); }
 
     function renderDashboard() {
@@ -1376,7 +1377,7 @@
           <div class="card-item" onclick="startLabExperiment('${exp.id}')">
             ${exp.isNew ? '<span class="badge-new">3D interactif</span>' : ''}
             ${done ? `<span class="badge-done">${isTeacher() ? '✓ Réussie' : '🔒 Terminée · voir le résultat'}</span>` : ''}
-            <div class="card-icon">${exp.icon || (exp.engine ? '🪴' : '🧪')}</div>
+            <div class="card-icon">${expIcon(exp)}</div>
             ${exp.nameAr ? `<div class="exp-ar" dir="rtl">${exp.nameAr}</div><h3>${exp.nameFr}</h3>` : `<h3>${exp.name}</h3>`}
             <p><b>Notion :</b> ${exp.notion}</p>
             <p style="margin-top: 4px; color: var(--accent-cyan); font-size: 0.75rem;">${exp.desc}</p>
@@ -1679,6 +1680,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById('reg-level').innerHTML = levelOptions('');
+      document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = expSvg(el.dataset.icon));
       if (Backend.enabled) {
         // la session Supabase fait foi : on ignore l'ancien utilisateur local
         currentUser = null; progressMap = {};
