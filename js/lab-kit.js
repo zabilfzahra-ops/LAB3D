@@ -228,6 +228,7 @@
         const sc = obj.userData.kit.scale != null ? obj.userData.kit.scale : (K.def.toolScale != null ? K.def.toolScale : 1.45);
         if (sc !== 1) obj.scale.multiplyScalar(sc);
         obj.userData.baseScale = obj.scale.x;
+        if (sc !== 1) obj.traverse(c => { if (c.userData.isProxy) c.scale.multiplyScalar(1.12 / sc); });
         obj.userData.home = obj.position.clone();
         obj.userData.homeRot = obj.rotation.clone();
         K.items.push(obj); K.root.add(obj); return obj;
@@ -289,7 +290,16 @@
     K.items.forEach(o => { if (!o.visible || o.userData.kit.disabled) return; o.traverse(c => { if (c.userData.isProxy) { c.userData.owner = o; proxies.push(c); } }); });
     const hits = K.ray.intersectObjects(proxies, false);
     // on préfère un outil à une cible quand les deux se superposent
-    const tool = hits.find(h => h.object.userData.owner.userData.kit.draggable);
+    // parmi les outils touchés, on garde celui dont le centre à l'écran est le plus proche du doigt
+    let tool = null, best = Infinity;
+    const v = new THREE.Vector3(), bb = new THREE.Box3();
+    hits.forEach(h => {
+      const o = h.object.userData.owner;
+      if (!o.userData.kit.draggable) return;
+      bb.setFromObject(o); bb.getCenter(v); v.project(K.ctx.camera);
+      const d = Math.hypot(v.x - K.ptr.x, v.y - K.ptr.y);
+      if (d < best) { best = d; tool = h; }
+    });
     const h = tool || hits[0];
     return h ? h.object.userData.owner : null;
   }

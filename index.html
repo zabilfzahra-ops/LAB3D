@@ -334,6 +334,7 @@
 
     footer { text-align: center; padding: 12px; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.05); }
   </style>
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
@@ -354,11 +355,101 @@
     </div>
   </header>
 
+  <aside id="sidebar">
+    <div class="sb-brand" onclick="switchView('dashboard-view')"><svg class="logo-cube" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><path d="M32 4 58 18v28L32 60 6 46V18Z" fill="url(#lgc)"/><path d="M32 4 58 18 32 32 6 18Z" fill="#93c5fd"/><path d="M32 32v28L6 46V18Z" fill="#2563eb"/><path d="M40 28h10v16l-10 6Z" fill="#fff" opacity=".85"/></svg><div><div class="brand-name">Labo <b>3D</b></div><div class="brand-tag">Apprendre · Explorer · Créer</div></div></div>
+    <nav class="sb-nav">
+      <a data-view="dashboard-view" onclick="switchView('dashboard-view')"><span class="sb-i">🏠</span><span class="sb-t">Accueil</span></a>
+      <a data-view="cycles-view" onclick="switchView('cycles-view')"><span class="sb-i">⚗️</span><span class="sb-t">Laboratoire 3D</span></a>
+      <a data-view="progress-view" onclick="switchView('progress-view')"><span class="sb-i">📊</span><span class="sb-t">Mes résultats</span></a>
+      <a data-view="teacher-view" class="nav-teacher" style="display:none" onclick="switchView('teacher-view')"><span class="sb-i">👩‍🏫</span><span class="sb-t">Enseignant</span></a>
+      <a data-view="avatar-view" onclick="switchView('avatar-view')"><span class="sb-i">👤</span><span class="sb-t">Profil</span></a>
+      <a class="sb-help" onclick="openModal('help-modal')"><span class="sb-i">❓</span><span class="sb-t">Aide</span></a>
+      <a class="sb-out" onclick="logout()"><span class="sb-i">🚪</span><span class="sb-t">Se déconnecter</span></a>
+    </nav>
+    <svg class="sb-deco" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#3b82f6" stroke-width="2" opacity=".55"><path d="M100 30 160 64v72l-60 34-60-34V64Z"/><path d="M100 30v70l60 36M100 100 40 136"/></g><g fill="#60a5fa"><circle cx="20" cy="40" r="3"/><circle cx="180" cy="60" r="3"/><circle cx="30" cy="170" r="3"/><circle cx="175" cy="175" r="3"/></g></svg>
+  </aside>
+
+  <div id="topbar">
+    <div class="tb-search">
+      <span>🔍</span><input type="search" id="exp-search" placeholder="Rechercher une expérience, une notion…" oninput="renderSearch(this.value)" onfocus="renderSearch(this.value)" autocomplete="off">
+      <div id="search-results"></div>
+    </div>
+    <div class="tb-user" id="tb-user" onclick="switchView('avatar-view')"></div>
+  </div>
+
+  <main id="dashboard-view" class="view dash-view">
+    <div class="dash-grid">
+      <div class="dash-main">
+        <section class="dash-hero">
+          <div class="dh-text">
+            <h1 id="dash-hello">Bienvenue sur ton Labo 3D !</h1>
+            <p>Explore, expérimente et apprends autrement grâce aux expériences interactives en 3D.</p>
+            <p class="dh-ar" dir="rtl">اكتشف، جرّب وتعلّم بطريقة جديدة</p>
+            <button class="dh-btn" onclick="switchView('cycles-view')">Commencer une expérience <b>→</b></button>
+          </div>
+          <svg class="dh-art" viewBox="0 0 260 200" aria-hidden="true">
+            <defs><linearGradient id="dl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+            <ellipse cx="130" cy="185" rx="110" ry="12" fill="#1e3a8a" opacity=".55"/>
+            <g transform="translate(40 30)"><rect x="40" y="130" width="70" height="14" rx="4" fill="#e2e8f0"/><rect x="60" y="20" width="16" height="110" rx="6" fill="#f8fafc" transform="rotate(-18 68 75)"/><rect x="48" y="8" width="26" height="30" rx="6" fill="#e2e8f0" transform="rotate(-18 61 23)"/><circle cx="95" cy="95" r="16" fill="#334155"/><rect x="30" y="100" width="80" height="10" rx="5" fill="#cbd5e1"/></g>
+            <g transform="translate(150 70)"><path d="M14 0h18v34l24 48c4 8-2 16-10 16H0c-8 0-14-8-10-16l24-48Z" fill="#dbeafe" opacity=".9"/><path d="M-4 62h52l8 16c3 8-2 14-10 14H0c-8 0-12-6-8-14Z" fill="url(#dl)"/></g>
+            <g transform="translate(210 50)" fill="none" stroke="#bfdbfe" stroke-width="2"><ellipse rx="34" ry="12"/><ellipse rx="34" ry="12" transform="rotate(60)"/><ellipse rx="34" ry="12" transform="rotate(-60)"/><circle r="9" fill="#fbbf24" stroke="none"/></g>
+          </svg>
+        </section>
+
+        <h3 class="dash-h">⚡ Accès rapide</h3>
+        <div class="quick-grid" id="quick-grid"></div>
+
+        <section class="dash-card">
+          <div class="dc-head"><h3>🗓️ Mes expériences à faire</h3><a onclick="switchView('progress-view')">Voir tout →</a></div>
+          <div id="todo-list"></div>
+        </section>
+      </div>
+
+      <div class="dash-side">
+        <section class="dash-card">
+          <div class="dc-head"><h3>📈 Ma progression</h3><a onclick="switchView('progress-view')">Voir plus →</a></div>
+          <div class="dp-body" id="dash-progress"></div>
+        </section>
+        <section class="dash-card">
+          <div class="dc-head"><h3>📣 Annonces</h3></div>
+          <div class="ann">
+            <div class="ann-ic" style="background:linear-gradient(135deg,#fde68a,#f59e0b)">❓</div>
+            <div><b>Nouveau : quiz après chaque expérience</b><p>Un résumé et 3 questions t’attendent à la fin de chaque expérience 3D.</p><small>Décembre 2026</small></div>
+          </div>
+          <div class="ann">
+            <div class="ann-ic" style="background:linear-gradient(135deg,#bbf7d0,#22c55e)">🧪</div>
+            <div><b>6 expériences 3D au primaire</b><p>De la plantation (1AP) à la bougie sous le bocal (6AP).</p><small>Décembre 2026</small></div>
+          </div>
+        </section>
+        <section class="dash-card dash-help">
+          <h3>🎧 Besoin d’aide ?</h3>
+          <p>Découvre comment manipuler les objets et écouter les consignes.</p>
+          <button class="auth-btn small" onclick="openModal('help-modal')">Voir l’aide →</button>
+          <div class="help-bot">🤖</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
   <main id="home-view" class="view active">
-    <div class="badge-tag">✨ Laboratoire Virtuel Réaliste Pédagogique</div>
-    <h1>Apprends les sciences dans un <span>Labo 3D Immersif</span></h1>
-    <p>Accès sécurisé par Code Massar. Matériel de laboratoire adapté à chaque niveau du programme.</p>
-    <button class="btn-start" onclick="checkAuthAndStart()">Commencer l'Aventure 🚀</button>
+    <section class="home-hero">
+      <div class="hh-text">
+        <div class="badge-tag">✨ Laboratoire virtuel · Programme marocain</div>
+        <h1>Apprends les sciences dans un <span>Labo 3D</span> interactif</h1>
+        <p>Manipule de vrais objets en 3D, observe et comprends. Du primaire au lycée, avec ton code Massar.</p>
+        <p class="hh-ar" dir="rtl">تعلّم العلوم في مختبر ثلاثي الأبعاد تفاعلي</p>
+        <div class="hh-btns">
+          <button class="btn-start" onclick="checkAuthAndStart()">Commencer l’aventure 🚀</button>
+          <button class="btn-ghost" onclick="showAuth('login')">J’ai déjà un compte</button>
+        </div>
+      </div>
+      <div class="hh-cards">
+        <div class="hh-card" style="background:linear-gradient(160deg,#bbf7d0,#22c55e)"><span>🪴</span><b>Planter une graine</b><small>1AP</small></div>
+        <div class="hh-card" style="background:linear-gradient(160deg,#bae6fd,#38bdf8)"><span>🛟</span><b>Flotte ou coule ?</b><small>2AP</small></div>
+        <div class="hh-card" style="background:linear-gradient(160deg,#fed7aa,#fb923c)"><span>🔌</span><b>Conducteur ou isolant ?</b><small>4AP</small></div>
+        <div class="hh-card" style="background:linear-gradient(160deg,#fecaca,#f87171)"><span>🕯️</span><b>La bougie sous le bocal</b><small>6AP</small></div>
+      </div>
+    </section>
   </main>
 
   <main id="avatar-view" class="view">
@@ -466,27 +557,81 @@
   </main>
 
   <!-- MODALS -->
-  <div id="login-modal" class="modal-overlay">
-    <div class="modal">
-      <button class="close-modal" onclick="closeModal('login-modal')">✕</button>
-      <h2>Connexion</h2>
-      <div class="form-group"><label>Code CNE / Massar</label><input type="text" id="login-cne" placeholder="ex: R130000000"></div>
-      <div class="form-group"><label>Mot de passe</label><input type="password" id="login-pass" placeholder="••••••••"></div>
-      <div class="form-error" id="login-error"></div>
-      <button class="btn-submit" id="login-btn" onclick="handleLogin()">Se connecter</button>
+  <!-- INSCRIPTION / CONNEXION -->
+  <main id="auth-view" class="view auth-view" data-mode="register">
+    <div class="auth-card">
+      <section class="auth-left">
+        <div class="brand"><svg class="logo-cube" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><path d="M32 4 58 18v28L32 60 6 46V18Z" fill="url(#lgc)"/><path d="M32 4 58 18 32 32 6 18Z" fill="#93c5fd"/><path d="M32 32v28L6 46V18Z" fill="#2563eb"/><path d="M40 28h10v16l-10 6Z" fill="#fff" opacity=".85"/></svg><div><div class="brand-name">Labo <b>3D</b></div><div class="brand-tag">Apprendre · Explorer · Créer</div></div></div>
+        <h1>Bienvenue sur<br>Labo 3D !</h1>
+        <p>Ta plateforme de laboratoire virtuel pour découvrir les sciences en 3D, du primaire au lycée.</p>
+        <p class="auth-ar" dir="rtl">مختبرك الافتراضي لاكتشاف العلوم بالأبعاد الثلاثة</p>
+        <div class="auth-art" aria-hidden="true">
+          <svg viewBox="0 0 320 220">
+            <defs><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+            <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
+            <rect x="70" y="40" width="200" height="125" rx="10" fill="#0f172a"/><rect x="78" y="48" width="184" height="109" rx="5" fill="url(#scr)"/>
+            <path d="M50 170h240l-18 20H68Z" fill="#cbd5e1"/><rect x="140" y="176" width="60" height="6" rx="3" fill="#94a3b8"/>
+            <g transform="translate(170 102)" fill="none" stroke="#bfdbfe" stroke-width="2.5" opacity=".95"><ellipse rx="42" ry="15"/><ellipse rx="42" ry="15" transform="rotate(60)"/><ellipse rx="42" ry="15" transform="rotate(-60)"/><circle r="8" fill="#facc15" stroke="none"/></g>
+            <g transform="translate(18 92)"><path d="M18 0h16v26l20 38c3 6-1 12-8 12H6c-7 0-11-6-8-12l20-38Z" fill="#e0f2fe" stroke="#93c5fd" stroke-width="2"/><path d="M6 50h40l6 12c2 5-1 9-6 9H6c-5 0-8-4-6-9Z" fill="url(#liq)"/><rect x="14" y="-6" width="24" height="8" rx="3" fill="#3b82f6"/></g>
+            <text x="250" y="30" font-size="22" fill="#3b82f6">+</text><text x="30" y="40" font-size="18" fill="#60a5fa">+</text><text x="290" y="150" font-size="18" fill="#60a5fa">+</text>
+          </svg>
+        </div>
+      </section>
+      <section class="auth-right">
+        <!-- Inscription -->
+        <div class="auth-form" id="register-form">
+          <div class="auth-hat">🎓</div>
+          <h2>Créer un compte</h2>
+          <p class="auth-sub">Rejoins Labo 3D et commence ton aventure scientifique !</p>
+          <label class="field"><span class="fi">👤</span><input type="text" id="reg-last" placeholder="Nom" autocomplete="family-name"></label>
+          <label class="field"><span class="fi">👤</span><input type="text" id="reg-first" placeholder="Prénom" autocomplete="given-name"></label>
+          <label class="field"><span class="fi">🪪</span><input type="text" id="reg-cne" placeholder="Code Massar" autocomplete="username"><span class="fhelp" tabindex="0" title="Le code Massar est l'identifiant scolaire de l'élève (ex : R130000000). Il est écrit sur les documents de l'école.">?</span></label>
+          <label class="field"><span class="fi">🔒</span><input type="password" id="reg-pass" placeholder="Mot de passe (6 caractères minimum)" autocomplete="new-password"><button type="button" class="feye" onclick="togglePass('reg-pass', this)" aria-label="Afficher le mot de passe">👁</button></label>
+          <label class="field"><span class="fi">🔒</span><input type="password" id="reg-pass2" placeholder="Confirmer le mot de passe" autocomplete="new-password"><button type="button" class="feye" onclick="togglePass('reg-pass2', this)" aria-label="Afficher le mot de passe">👁</button></label>
+          <input type="hidden" id="reg-email" value="">
+          <label class="check"><input type="checkbox" id="reg-cgu"> <span>J’accepte les <a onclick="openModal('terms-modal')">conditions d’utilisation</a> de la plateforme.</span></label>
+          <div class="form-error" id="reg-error"></div>
+          <button class="auth-btn" onclick="handleRegister()">👤 <span>S’inscrire</span> <b>→</b></button>
+          <p class="auth-switch">Tu as déjà un compte ? <a onclick="showAuth('login')">Se connecter →</a></p>
+          <p class="auth-switch"><a onclick="switchView('home-view')">← Retour à l’accueil</a></p>
+        </div>
+        <!-- Connexion -->
+        <div class="auth-form" id="login-form">
+          <div class="auth-hat">🔬</div>
+          <h2>Se connecter</h2>
+          <p class="auth-sub">Content de te revoir ! Entre ton code Massar.</p>
+          <label class="field"><span class="fi">🪪</span><input type="text" id="login-cne" placeholder="Code Massar" autocomplete="username"></label>
+          <label class="field"><span class="fi">🔒</span><input type="password" id="login-pass" placeholder="Mot de passe" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()"><button type="button" class="feye" onclick="togglePass('login-pass', this)" aria-label="Afficher le mot de passe">👁</button></label>
+          <div class="form-error" id="login-error"></div>
+          <button class="auth-btn" id="login-btn" onclick="handleLogin()">Se connecter</button>
+          <p class="auth-switch">Pas encore de compte ? <a onclick="showAuth('register')">Créer un compte →</a></p>
+          <p class="auth-switch"><a onclick="switchView('home-view')">← Retour à l’accueil</a></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="terms-modal" class="modal-overlay">
+    <div class="modal light-modal">
+      <button class="close-modal" onclick="closeModal('terms-modal')">✕</button>
+      <h2>Conditions d’utilisation</h2>
+      <p>Labo 3D est un prototype pédagogique. Ton nom, ton code Massar, ton avatar et les expériences que tu termines sont enregistrés pour suivre ta progression. Ton enseignant peut voir ta progression. Ton mot de passe n’est jamais affiché.</p>
+      <button class="auth-btn" onclick="document.getElementById('reg-cgu').checked = true; closeModal('terms-modal')">J’ai compris</button>
     </div>
   </div>
 
-  <div id="register-modal" class="modal-overlay">
-    <div class="modal">
-      <button class="close-modal" onclick="closeModal('register-modal')">✕</button>
-      <h2>Inscription</h2>
-      <div class="form-group"><label>Nom complet</label><input type="text" id="reg-name" placeholder="Nom et Prénom"></div>
-      <div class="form-group"><label>Code CNE / Massar</label><input type="text" id="reg-cne" placeholder="ex: R130000000"></div>
-      <div class="form-group"><label>Email (facultatif)</label><input type="email" id="reg-email" placeholder="parent@exemple.ma"></div>
-      <div class="form-group"><label>Mot de passe</label><input type="password" id="reg-pass" placeholder="••••••••"></div>
-      <div class="form-error" id="reg-error"></div>
-      <button class="btn-submit" onclick="handleRegister()">Continuer →</button>
+  <div id="help-modal" class="modal-overlay">
+    <div class="modal light-modal">
+      <button class="close-modal" onclick="closeModal('help-modal')">✕</button>
+      <h2>Aide · مساعدة</h2>
+      <ol class="help-list">
+        <li><b>Choisis ton cycle</b> puis ton niveau, et ouvre une expérience.</li>
+        <li><b>Fais glisser les objets</b> avec la souris ou le doigt jusqu’à l’endroit montré par la flèche jaune.</li>
+        <li><b>Lis ou écoute la consigne</b> avec le bouton 🔊 à côté du guide.</li>
+        <li>Tu peux <b>tourner la caméra</b> en glissant sur le fond, et <b>zoomer</b> avec la molette ou deux doigts.</li>
+        <li>À la fin, lis le <b>résumé</b> et réponds au <b>petit quiz</b>. Tes résultats sont dans « Mes expériences ».</li>
+      </ol>
+      <button class="auth-btn" onclick="closeModal('help-modal')">D’accord</button>
     </div>
   </div>
 
@@ -664,20 +809,24 @@
 
     function checkAuthAndStart() {
       if (!currentUser) {
-        alert("Accès restreint ! Connecte-toi avec ton Code Massar pour entrer.");
-        openModal('register-modal');
+        showAuth('register');
       } else {
         switchView('cycles-view');
       }
     }
 
     function handleRegister() {
-      const name = document.getElementById('reg-name').value.trim();
+      const last = document.getElementById('reg-last').value.trim();
+      const first = document.getElementById('reg-first').value.trim();
+      const name = [first, last].filter(Boolean).join(' ');
       const cne = document.getElementById('reg-cne').value.trim().toUpperCase();
       const email = document.getElementById('reg-email').value.trim();
       const pass = document.getElementById('reg-pass').value;
-      if (!name || !cne || !pass) { formError('reg-error', "Remplis le nom, le code Massar et le mot de passe."); return; }
+      const pass2 = document.getElementById('reg-pass2').value;
+      if (!last || !first || !cne || !pass) { formError('reg-error', "Remplis le nom, le prénom, le code Massar et le mot de passe."); return; }
       if (pass.length < 6) { formError('reg-error', "Le mot de passe doit avoir au moins 6 caractères."); return; }
+      if (pass !== pass2) { formError('reg-error', "Les deux mots de passe ne sont pas identiques."); return; }
+      if (!document.getElementById('reg-cgu').checked) { formError('reg-error', "Coche la case pour accepter les conditions d’utilisation."); return; }
       formError('reg-error', '');
       // le mot de passe reste en mémoire le temps de choisir l'avatar, jamais dans le navigateur
       pendingRegistration = { name, cne, email, pass };
@@ -720,7 +869,7 @@
       formError('avatar-error', '');
       updateHeaderAuth();
       showToast('Bienvenue ' + currentUser.name + ' 👋');
-      switchView('cycles-view');
+      switchView('dashboard-view');
     }
 
     function setUserFromProfile(prof) {
@@ -752,10 +901,13 @@
       closeModal('login-modal');
       updateHeaderAuth();
       showToast('Connexion réussie · مرحبا ' + currentUser.name);
-      switchView('cycles-view');
+      switchView('dashboard-view');
     }
 
     function updateHeaderAuth() {
+      document.body.classList.toggle('app-mode', !!currentUser);
+      const tb = document.getElementById('tb-user');
+      if (tb) tb.innerHTML = currentUser ? `<span class="tb-av">${esc(currentUser.avatar)}</span><span class="tb-name">${esc(currentUser.name)}</span><span class="tb-role">${currentUser.role === 'enseignant' ? 'Enseignant' : 'Élève'}</span>` : '';
       const headerAuth = document.getElementById('header-auth');
       document.querySelectorAll('.nav-auth').forEach(el => el.style.display = currentUser ? '' : 'none');
       document.querySelectorAll('.nav-teacher').forEach(el => el.style.display = currentUser && currentUser.role === 'enseignant' ? '' : 'none');
@@ -837,17 +989,90 @@
         <div class="teacher-legend">${exps.map(e => `<span>${e.level} ${esc(e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'))} ${esc(e.nameFr || e.name)}</span>`).join('')}</div>`;
     }
 
+    function showAuth(mode) {
+      const v = document.getElementById('auth-view');
+      v.dataset.mode = mode;
+      formError('reg-error', ''); formError('login-error', '');
+      document.body.classList.remove('app-mode');
+      showView('auth-view');
+      gsap.fromTo('.auth-card', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35 });
+      setTimeout(() => { const i = document.getElementById(mode === 'login' ? 'login-cne' : 'reg-last'); if (i && window.innerWidth > 640) i.focus(); }, 50);
+    }
+
+    function togglePass(id, btn) {
+      const i = document.getElementById(id);
+      i.type = i.type === 'password' ? 'text' : 'password';
+      btn.textContent = i.type === 'password' ? '👁' : '🙈';
+    }
+
+    /* ---------- Tableau de bord élève ---------- */
+    function all3D() { return primaryLevels.flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e => ({ ...e, level: l.key, lv: l }))); }
+    function expIcon(e) { return e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'); }
+    function openExp(level, id) { currentLevelKey = level; startLabExperiment(id); }
+
+    function renderDashboard() {
+      if (!currentUser) return;
+      const first = String(currentUser.name || '').split(' ')[0];
+      document.getElementById('dash-hello').textContent = `Bienvenue ${first} dans ton Labo 3D !`;
+      const exps = all3D();
+      const done = exps.filter(e => progressMap[e.id]);
+      const todo = exps.filter(e => !progressMap[e.id]);
+      const next = todo[0] || exps[0];
+      const quick = [
+        ['⚗️', 'Lancer une simulation 3D', "switchView('cycles-view')", 'q-blue'],
+        [expIcon(next), (todo.length ? 'Continuer : ' : 'Refaire : ') + (next.nameFr || next.name), `openExp('${next.level}','${next.id}')`, 'q-purple'],
+        ['📋', 'Voir mes résultats', "switchView('progress-view')", 'q-green'],
+        currentUser.role === 'enseignant' ? ['👩‍🏫', 'Tableau de bord enseignant', "switchView('teacher-view')", 'q-orange'] : ['🎯', 'Choisir mon niveau', "switchView('levels-view')", 'q-orange']
+      ];
+      document.getElementById('quick-grid').innerHTML = quick.map(q => `<button class="quick ${q[3]}" onclick="${q[2]}"><span class="qi">${q[0]}</span><span class="qt">${esc(q[1])}</span><b>→</b></button>`).join('');
+      const list = (todo.length ? todo : exps).slice(0, 4);
+      document.getElementById('todo-list').innerHTML = (todo.length ? '' : '<p class="todo-all">🎉 Tu as terminé toutes les expériences 3D ! Tu peux les refaire.</p>') + list.map(e => `
+        <div class="todo">
+          <div class="todo-th" style="background:${e.lv.bg}">${expIcon(e)}</div>
+          <div class="todo-tx"><b><span dir="rtl">${e.nameAr}</span> · ${esc(e.nameFr)}</b><small>${e.level} · ${esc(e.notion)}</small><span class="pill">${progressMap[e.id] ? '✓ Réussie' : 'Expérience 3D'}</span></div>
+          <button class="todo-go" onclick="openExp('${e.level}','${e.id}')">Accéder →</button>
+        </div>`).join('');
+      const pct = exps.length ? Math.round(100 * done.length / exps.length) : 0;
+      const secs = Object.values(progressMap).reduce((t, p) => t + (p && p.duration ? p.duration : 0), 0);
+      const quiz = Object.values(progressMap).filter(p => p && p.quiz != null);
+      const qavg = quiz.length ? (quiz.reduce((t, p) => t + p.quiz, 0) / quiz.length).toFixed(1) : null;
+      document.getElementById('dash-progress').innerHTML = `
+        <div class="dp-ring" style="--p:${pct}"><span>${pct}%</span></div>
+        <div class="dp-stats">
+          <div><small>Expériences 3D terminées</small><b>${done.length} / ${exps.length}</b></div>
+          <div><small>Temps passé</small><b>⏱️ ${secs ? fmtDur(secs) : '0 s'}</b></div>
+          <div><small>Quiz (moyenne)</small><b>${qavg != null ? '⭐ ' + qavg + ' / 3' : '—'}</b></div>
+        </div>`;
+    }
+
+    function renderSearch(q) {
+      const box = document.getElementById('search-results');
+      q = (q || '').trim().toLowerCase();
+      if (q.length < 2) { box.innerHTML = ''; return; }
+      const pool = [...primaryLevels.flatMap(l => curriculumData[l.key].map(e => ({ e, level: l.key }))), ...['Collège', 'Lycée'].flatMap(k => (curriculumData[k] || []).map(e => ({ e, level: k })))];
+      const hits = pool.filter(({ e }) => [e.name, e.nameFr, e.nameAr, e.notion, e.desc].join(' ').toLowerCase().includes(q)).slice(0, 7);
+      box.innerHTML = hits.length ? hits.map(({ e, level }) => `<a onclick="document.getElementById('exp-search').value='';openExp('${level}','${e.id}')"><span>${expIcon(e)}</span><span><b>${esc(e.nameFr || e.name)}</b><small>${esc(level)} · ${esc(e.notion || '')}</small></span></a>`).join('') : '<div class="sr-none">Aucune expérience trouvée</div>';
+    }
+    document.addEventListener('click', e => { if (!e.target.closest('.tb-search')) { const b = document.getElementById('search-results'); if (b) b.innerHTML = ''; } });
+
     function showView(viewId) {
       document.querySelectorAll('.view.active').forEach(v => v.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
     }
 
     function switchView(viewId) {
-      if (viewId !== 'home-view' && !currentUser) {
-        alert("Accès refusé. Connecte-toi d'abord.");
-        openModal('register-modal');
-        return;
-      }
+      if (viewId === 'home-view' && currentUser) viewId = 'dashboard-view';
+      const openViews = ['home-view', 'auth-view', 'avatar-view'];
+      if (!openViews.includes(viewId) && !currentUser) { showAuth('login'); return; }
+      if (viewId === 'avatar-view' && !currentUser && !pendingRegistration) { showAuth('register'); return; }
+      document.body.classList.toggle('lab-mode', viewId === 'lab-view');
+      document.querySelectorAll('#sidebar .sb-nav a[data-view]').forEach(a => {
+        const v = a.dataset.view;
+        const group = { 'cycles-view': ['cycles-view', 'levels-view', 'exp-list-view', 'lab-view'] }[v] || [v];
+        a.classList.toggle('active', group.includes(viewId));
+      });
+      const sr = document.getElementById('search-results'); if (sr) sr.innerHTML = '';
+      if (viewId === 'dashboard-view') setTimeout(renderDashboard, 0);
       if (viewId === 'progress-view') setTimeout(renderProgressView, 0);
       if (viewId === 'teacher-view') setTimeout(renderTeacherView, 0);
       if (animationFrameId) {
@@ -1168,6 +1393,8 @@
     }
 
     function openModal(id) {
+      if (id === 'login-modal') return showAuth('login');
+      if (id === 'register-modal') return showAuth('register');
       const m = document.getElementById(id);
       m.style.display = 'flex';
       gsap.to(m, { opacity: 1, duration: 0.3 });
@@ -1175,6 +1402,7 @@
 
     function closeModal(id) {
       const m = document.getElementById(id);
+      if (!m) return;
       gsap.to(m, { opacity: 0, duration: 0.3, onComplete: () => m.style.display = 'none' });
     }
 
@@ -1187,11 +1415,13 @@
           if (prof) { try { await loadProgress(); } catch (e) {} }
           updateHeaderAuth();
           renderPrimaryLevels();
+          if (currentUser) switchView('dashboard-view');
         });
       }
       updateHeaderAuth();
       renderPrimaryLevels();
-      gsap.fromTo("#home-view", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.8 });
+      if (currentUser) switchView('dashboard-view');
+      else gsap.fromTo("#home-view", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.8 });
     });
   </script>
 </body>
