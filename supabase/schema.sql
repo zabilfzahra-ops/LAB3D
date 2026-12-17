@@ -10,7 +10,7 @@ create table if not exists public.profiles (
   email text,
   avatar text default '👦🏽',
   level text,                              -- 1AP … 6AP (facultatif)
-  role text not null default 'eleve' check (role in ('eleve', 'enseignant')),
+  role text not null default 'eleve' check (role in ('eleve', 'enseignant', 'admin')),
   created_at timestamptz not null default now()
 );
 
@@ -29,17 +29,49 @@ create table if not exists public.experiment_progress (
 alter table public.experiment_progress add column if not exists quiz_score smallint;
 create index if not exists experiment_progress_user_idx on public.experiment_progress (user_id);
 
+-- 2b. Administrateur : un seul e-mail (une seule ligne possible dans cette table)
+create table if not exists public.app_admin (
+  singleton boolean primary key default true check (singleton),
+  email text not null
+);
+alter table public.app_admin enable row level security;   -- aucune règle : illisible depuis le site
+insert into public.app_admin (email) values ('zabilfzahra@gmail.com') on conflict (singleton) do nothing;
+-- pour changer l'e-mail administrateur plus tard :
+-- update public.app_admin set email = 'nouvel.email@exemple.com';
+
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('eleve', 'enseignant', 'admin'));
+
+-- Est-ce un administrateur ? Il faut l'e-mail administrateur ET une connexion
+-- faite avec le code (ou le lien) reçu par e-mail : un mot de passe ne suffit jamais.
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(lower(auth.jwt() ->> 'email') = (select lower(email) from public.app_admin), false)
+     and exists (select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) m
+                 where m ->> 'method' in ('otp', 'magiclink'));
+$$;
+grant execute on function public.is_admin() to authenticated;
+
+-- Le site demande seulement « cet e-mail est-il l'administrateur ? » (oui / non)
+create or replace function public.admin_email_ok(p_email text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(lower(trim(p_email)) = (select lower(email) from public.app_admin), false);
+$$;
+grant execute on function public.admin_email_ok(text) to anon, authenticated;
+
 -- 3. Création automatique du profil à l'inscription
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, full_name, massar, email, avatar)
+  insert into public.profiles (id, full_name, massar, email, avatar, level, role)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
     upper(nullif(new.raw_user_meta_data ->> 'massar', '')),
     nullif(new.raw_user_meta_data ->> 'contact_email', ''),
-    coalesce(new.raw_user_meta_data ->> 'avatar', '👦🏽')
+    coalesce(new.raw_user_meta_data ->> 'avatar', '👦🏽'),
+    nullif(new.raw_user_meta_data ->> 'level', ''),
+    case when lower(new.email) = (select lower(email) from public.app_admin) then 'admin' else 'eleve' end
   )
   on conflict (id) do nothing;
   return new;
@@ -63,16 +95,23 @@ alter table public.experiment_progress enable row level security;
 
 drop policy if exists "profil: lire le sien ou enseignant" on public.profiles;
 create policy "profil: lire le sien ou enseignant" on public.profiles
-  for select using (id = auth.uid() or public.is_teacher());
+  for select using (id = auth.uid() or public.is_teacher() or public.is_admin());
 
 drop policy if exists "profil: modifier le sien" on public.profiles;
 create policy "profil: modifier le sien" on public.profiles
   for update using (id = auth.uid())
-  with check (id = auth.uid() and role = (select role from public.profiles where id = auth.uid()));
+  with check (
+    id = auth.uid()
+    and role = (select role from public.profiles where id = auth.uid())
+    -- le niveau se choisit une seule fois : ensuite seul l'enseignant le change
+    and (level is not distinct from (select level from public.profiles where id = auth.uid())
+         or (select level from public.profiles where id = auth.uid()) is null
+         or public.is_teacher())
+  );
 
 drop policy if exists "progression: lire la sienne ou enseignant" on public.experiment_progress;
 create policy "progression: lire la sienne ou enseignant" on public.experiment_progress
-  for select using (user_id = auth.uid() or public.is_teacher());
+  for select using (user_id = auth.uid() or public.is_teacher() or public.is_admin());
 
 drop policy if exists "progression: ajouter la sienne" on public.experiment_progress;
 create policy "progression: ajouter la sienne" on public.experiment_progress
@@ -99,3 +138,22 @@ end; $$;
 
 -- Pour donner le rôle enseignant à un compte (à lancer à la main) :
 -- update public.profiles set role = 'enseignant' where massar = 'CODE_MASSAR_DE_L_ENSEIGNANT';
+
+-- 7. Enseignant : changer le niveau d'un élève (le seul champ qu'il peut modifier)
+create or replace function public.set_student_level(p_user uuid, p_level text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not (public.is_teacher() or public.is_admin()) then raise exception 'Réservé aux enseignants'; end if;
+  update public.profiles set level = nullif(p_level, '') where id = p_user and role = 'eleve';
+end; $$;
+grant execute on function public.set_student_level(uuid, text) to authenticated;
+
+-- 8. Administrateur : donner ou retirer le rôle enseignant
+create or replace function public.set_user_role(p_user uuid, p_role text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  if p_role not in ('eleve', 'enseignant') then raise exception 'Rôle inconnu'; end if;
+  update public.profiles set role = p_role where id = p_user and role <> 'admin';
+end; $$;
+grant execute on function public.set_user_role(uuid, text) to authenticated;

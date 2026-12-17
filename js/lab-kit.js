@@ -204,7 +204,8 @@
   function renderOverlay() {
     const o = document.getElementById('lab-overlay'); if (!o) return;
     const extra = K.def.overlay ? K.def.overlay(api()) : '';
-    o.innerHTML = (extra || '') + `<div class="ov-row"><button class="ov-btn ghost" onclick="LabKit.restart()">↺ <span>أعد / Recommencer</span></button></div>`;
+    const canRedo = !window.canRestartLab || window.canRestartLab();
+    o.innerHTML = (extra || '') + (canRedo ? `<div class="ov-row"><button class="ov-btn ghost" onclick="LabKit.restart()">↺ <span>أعد / Recommencer</span></button></div>` : '');
   }
 
   /* ------------------------------------------------------------------ */

@@ -362,6 +362,7 @@
       <a data-view="cycles-view" onclick="switchView('cycles-view')"><span class="sb-i">⚗️</span><span class="sb-t">Laboratoire 3D</span></a>
       <a data-view="progress-view" onclick="switchView('progress-view')"><span class="sb-i">📊</span><span class="sb-t">Mes résultats</span></a>
       <a data-view="teacher-view" class="nav-teacher" style="display:none" onclick="switchView('teacher-view')"><span class="sb-i">👩‍🏫</span><span class="sb-t">Enseignant</span></a>
+      <a data-view="admin-view" class="nav-admin" style="display:none" onclick="switchView('admin-view')"><span class="sb-i">🛡️</span><span class="sb-t">Administration</span></a>
       <a data-view="avatar-view" onclick="switchView('avatar-view')"><span class="sb-i">👤</span><span class="sb-t">Profil</span></a>
       <a class="sb-help" onclick="openModal('help-modal')"><span class="sb-i">❓</span><span class="sb-t">Aide</span></a>
       <a class="sb-out" onclick="logout()"><span class="sb-i">🚪</span><span class="sb-t">Se déconnecter</span></a>
@@ -383,6 +384,7 @@
         <section class="dash-hero">
           <div class="dh-text">
             <h1 id="dash-hello">Bienvenue sur ton Labo 3D !</h1>
+            <p class="dh-level" id="dash-level"></p>
             <p>Explore, expérimente et apprends autrement grâce aux expériences interactives en 3D.</p>
             <p class="dh-ar" dir="rtl">اكتشف، جرّب وتعلّم بطريقة جديدة</p>
             <button class="dh-btn" onclick="switchView('cycles-view')">Commencer une expérience <b>→</b></button>
@@ -482,13 +484,13 @@
     <h2 class="section-title">اختر سلكك · Choisis ton cycle</h2>
     <p class="section-subtitle">Programme scolaire marocain</p>
     <div class="cycles-grid">
-      <div class="cycle-card" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#bbf7d0,#22c55e)" onclick="switchView('levels-view')" onkeydown="if(event.key==='Enter')switchView('levels-view')">
+      <div class="cycle-card" data-cycle="Primaire" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#bbf7d0,#22c55e)" onclick="openCycle('Primaire')" onkeydown="if(event.key==='Enter')openCycle('Primaire')">
         <div class="cy-icon">🌱</div><div class="cy-ar" dir="rtl">التعليم الابتدائي</div><div class="cy-fr">Primaire</div><div class="cy-sub">6 niveaux · 1AP → 6AP</div><div class="cy-tag">6 expériences 3D</div>
       </div>
-      <div class="cycle-card" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#bfdbfe,#3b82f6)" onclick="loadExperiencesByLevel('Collège')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('Collège')">
+      <div class="cycle-card" data-cycle="Collège" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#bfdbfe,#3b82f6)" onclick="openCycle('Collège')" onkeydown="if(event.key==='Enter')openCycle('Collège')">
         <div class="cy-icon">🧪</div><div class="cy-ar" dir="rtl">التعليم الثانوي الإعدادي</div><div class="cy-fr">Collège</div><div class="cy-sub">1AC → 3AC</div><div class="cy-tag soon">Prototype</div>
       </div>
-      <div class="cycle-card" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#e9d5ff,#a855f7)" onclick="loadExperiencesByLevel('Lycée')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('Lycée')">
+      <div class="cycle-card" data-cycle="Lycée" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#e9d5ff,#a855f7)" onclick="openCycle('Lycée')" onkeydown="if(event.key==='Enter')openCycle('Lycée')">
         <div class="cy-icon">⚛️</div><div class="cy-ar" dir="rtl">التعليم الثانوي التأهيلي</div><div class="cy-fr">Lycée</div><div class="cy-sub">Tronc commun → 2Bac</div><div class="cy-tag soon">Prototype</div>
       </div>
     </div>
@@ -549,6 +551,12 @@
     <div id="progress-content" class="progress-content"></div>
   </main>
 
+  <main id="admin-view" class="view admin-view">
+    <h2 class="section-title">🛡️ Administration</h2>
+    <p class="section-subtitle">Élèves inscrits et leur suivi</p>
+    <div id="admin-content"></div>
+  </main>
+
   <main id="teacher-view" class="view">
     <button class="back-btn" onclick="switchView('cycles-view')">← Retour</button>
     <h2 class="section-title">Tableau de bord enseignant</h2>
@@ -586,6 +594,7 @@
           <label class="field"><span class="fi">👤</span><input type="text" id="reg-last" placeholder="Nom" autocomplete="family-name"></label>
           <label class="field"><span class="fi">👤</span><input type="text" id="reg-first" placeholder="Prénom" autocomplete="given-name"></label>
           <label class="field"><span class="fi">🪪</span><input type="text" id="reg-cne" placeholder="Code Massar" autocomplete="username"><span class="fhelp" tabindex="0" title="Le code Massar est l'identifiant scolaire de l'élève (ex : R130000000). Il est écrit sur les documents de l'école.">?</span></label>
+          <label class="field"><span class="fi">🎒</span><select id="reg-level" class="level-select" aria-label="Mon niveau"></select></label>
           <label class="field"><span class="fi">🔒</span><input type="password" id="reg-pass" placeholder="Mot de passe (6 caractères minimum)" autocomplete="new-password"><button type="button" class="feye" onclick="togglePass('reg-pass', this)" aria-label="Afficher le mot de passe">👁</button></label>
           <label class="field"><span class="fi">🔒</span><input type="password" id="reg-pass2" placeholder="Confirmer le mot de passe" autocomplete="new-password"><button type="button" class="feye" onclick="togglePass('reg-pass2', this)" aria-label="Afficher le mot de passe">👁</button></label>
           <input type="hidden" id="reg-email" value="">
@@ -605,11 +614,41 @@
           <div class="form-error" id="login-error"></div>
           <button class="auth-btn" id="login-btn" onclick="handleLogin()">Se connecter</button>
           <p class="auth-switch">Pas encore de compte ? <a onclick="showAuth('register')">Créer un compte →</a></p>
-          <p class="auth-switch"><a onclick="switchView('home-view')">← Retour à l’accueil</a></p>
+          <p class="auth-switch"><a onclick="switchView('home-view')">← Retour à l’accueil</a> · <a onclick="showAuth('admin')">🛡️ Espace administrateur</a></p>
+        </div>
+        <!-- Administrateur : e-mail + code de vérification -->
+        <div class="auth-form" id="admin-form">
+          <div class="auth-hat">🛡️</div>
+          <h2>Espace administrateur</h2>
+          <p class="auth-sub">Connexion réservée à l’e‑mail administrateur. Un code de vérification est envoyé à cet e‑mail à chaque connexion.</p>
+          <label class="field"><span class="fi">✉️</span><input type="email" id="admin-email" placeholder="E‑mail administrateur" autocomplete="email"></label>
+          <button class="auth-btn" id="admin-send-btn" onclick="adminSendCode()">Recevoir le code par e‑mail</button>
+          <div id="admin-code-step" style="display:none; flex-direction:column; gap:12px">
+            <p class="auth-sub" id="admin-sent-msg"></p>
+            <label class="field"><span class="fi">🔢</span><input type="text" id="admin-code" inputmode="numeric" maxlength="10" placeholder="Code reçu par e‑mail" autocomplete="one-time-code" onkeydown="if(event.key==='Enter')adminVerify()"></label>
+            <button class="auth-btn" id="admin-verify-btn" onclick="adminVerify()">Vérifier et entrer</button>
+          </div>
+          <div class="form-error" id="admin-error"></div>
+          <p class="auth-switch"><a onclick="showAuth('login')">← Connexion élève / enseignant</a></p>
         </div>
       </section>
     </div>
   </main>
+
+  <div id="result-modal" class="modal-overlay">
+    <div class="modal-content result-modal" id="result-content"></div>
+  </div>
+
+  <div id="level-modal" class="modal-overlay">
+    <div class="modal-content level-modal">
+      <h2>🎒 Choisis ton niveau</h2>
+      <p class="dh-ar" dir="rtl">اختر مستواك الدراسي</p>
+      <p>Tu verras les expériences de ta classe. Les autres niveaux seront verrouillés. Ensuite, seul ton enseignant pourra changer ton niveau.</p>
+      <select id="pick-level" class="level-select" aria-label="Mon niveau"></select>
+      <div class="form-error" id="pick-level-error"></div>
+      <button class="auth-btn" id="pick-level-btn" onclick="saveMyLevel()">Valider mon niveau <b>→</b></button>
+    </div>
+  </div>
 
   <div id="terms-modal" class="modal-overlay">
     <div class="modal light-modal">
@@ -712,6 +751,91 @@
     };
 
     let currentLevelKey = null;
+
+    /* ---------- Niveau de l'élève : les autres niveaux sont verrouillés ---------- */
+    const studentLevels = [
+      { cycle: 'Primaire', label: 'Primaire · الابتدائي', keys: [['1AP', '1ère année primaire'], ['2AP', '2ème année primaire'], ['3AP', '3ème année primaire'], ['4AP', '4ème année primaire'], ['5AP', '5ème année primaire'], ['6AP', '6ème année primaire']] },
+      { cycle: 'Collège', label: 'Collège · الإعدادي', keys: [['1AC', '1ère année collège'], ['2AC', '2ème année collège'], ['3AC', '3ème année collège']] },
+      { cycle: 'Lycée', label: 'Lycée · التأهيلي', keys: [['TC', 'Tronc commun'], ['1BAC', '1ère année bac'], ['2BAC', '2ème année bac']] }
+    ];
+    function cycleOf(level) { const g = studentLevels.find(g => g.keys.some(k => k[0] === level)); return g ? g.cycle : null; }
+    function isTeacher() { return !!(currentUser && (currentUser.role === 'enseignant' || currentUser.role === 'admin')); }
+    function myLevel() { return currentUser && currentUser.level || null; }
+    // levelKey : '1AP'…'6AP' (niveaux du primaire), ou 'Collège' / 'Lycée'
+    function isUnlocked(levelKey) {
+      if (!currentUser || isTeacher()) return true;
+      const lv = myLevel();
+      if (!lv) return false;
+      if (primaryLevels.some(l => l.key === levelKey)) return levelKey === lv;
+      return cycleOf(lv) === levelKey;
+    }
+    function cycleUnlocked(cycle) { return cycle === 'Primaire' ? primaryLevels.some(l => isUnlocked(l.key)) : isUnlocked(cycle); }
+    function myLevelKey() { const lv = myLevel(); return !lv ? null : (cycleOf(lv) === 'Primaire' ? lv : cycleOf(lv)); }
+    function lockedMsg() {
+      if (!myLevel()) { askLevel(); return; }
+      showToast(`🔒 Ce niveau est verrouillé. Ton niveau est ${myLevel()}.`, true);
+    }
+    function levelOptions(selected, empty) {
+      return `<option value="">${empty || '— Mon niveau —'}</option>` + studentLevels.map(g => `<optgroup label="${g.label}">${g.keys.map(k => `<option value="${k[0]}" ${k[0] === selected ? 'selected' : ''}>${k[0]} · ${k[1]}</option>`).join('')}</optgroup>`).join('');
+    }
+    // Une expérience terminée est verrouillée : l'élève peut seulement revoir son résultat.
+    function expLocked(id) { return !isTeacher() && !!progressMap[id]; }
+    window.canRestartLab = () => !(currentExpData && expLocked(currentExpData.id));
+    function showResult(id) {
+      let e = null; for (const k in curriculumData) { e = curriculumData[k].find(x => x.id === id); if (e) break; }
+      const p = progressMap[id] || {};
+      const d = window.LabQuiz && LabQuiz._data[id];
+      const q = p.quiz != null ? p.quiz : null, qt = p.quizTotal || (d ? d.q.length : 3);
+      document.getElementById('result-content').innerHTML = `
+        <div class="rs-icon">${e ? expIcon(e) : '🧪'}</div>
+        ${e && e.nameAr ? `<div class="exp-ar" dir="rtl">${e.nameAr}</div><h2>${esc(e.nameFr)}</h2>` : `<h2>${esc(e ? e.name : id)}</h2>`}
+        <div class="rs-done">✓ <span dir="rtl">تجربة منجزة</span> · Expérience terminée</div>
+        <div class="rs-stats">
+          ${p.at ? `<div><small>Date</small><b>📅 ${fmtDate(p.at)}</b></div>` : ''}
+          ${p.duration != null ? `<div><small>Durée</small><b>⏱️ ${fmtDur(p.duration)}</b></div>` : ''}
+          <div><small>Quiz</small><b>${q != null ? '⭐'.repeat(q) + '☆'.repeat(Math.max(0, qt - q)) + ` ${q}/${qt}` : '—'}</b></div>
+        </div>
+        ${d ? `<div class="rs-sum"><b>📝 Résumé</b><p dir="rtl" lang="ar">${d.sumAr}</p><p>${d.sumFr}</p></div>` : ''}
+        <p class="rs-lock">🔒 Tu as déjà fait cette expérience : elle ne peut pas être refaite.</p>
+        <button class="auth-btn" onclick="closeModal('result-modal')">Fermer</button>`;
+      openModal('result-modal');
+    }
+
+    function openCycle(cycle) {
+      if (!cycleUnlocked(cycle)) { lockedMsg(); return; }
+      if (cycle === 'Primaire') switchView('levels-view'); else loadExperiencesByLevel(cycle);
+    }
+    function renderCycles() {
+      document.querySelectorAll('.cycle-card[data-cycle]').forEach(c => {
+        const open = cycleUnlocked(c.dataset.cycle);
+        c.classList.toggle('locked', !open);
+        c.classList.toggle('mine', !isTeacher() && !!myLevel() && cycleOf(myLevel()) === c.dataset.cycle);
+        let b = c.querySelector('.lock-badge');
+        if (!open && !b) { b = document.createElement('span'); b.className = 'lock-badge'; b.textContent = '🔒'; c.appendChild(b); }
+        if (open && b) b.remove();
+      });
+    }
+    function askLevel() {
+      document.getElementById('pick-level').innerHTML = levelOptions('');
+      formError('pick-level-error', '');
+      openModal('level-modal');
+    }
+    async function saveMyLevel() {
+      const lv = document.getElementById('pick-level').value;
+      if (!lv) { formError('pick-level-error', 'Choisis ton niveau dans la liste.'); return; }
+      const btn = document.getElementById('pick-level-btn');
+      if (Backend.enabled) {
+        btn.disabled = true;
+        try { await Backend.setLevel(lv); } catch (e) { formError('pick-level-error', e.message); btn.disabled = false; return; }
+        btn.disabled = false;
+      }
+      currentUser.level = lv;
+      localStorage.setItem('lab3d_user', JSON.stringify(currentUser));
+      closeModal('level-modal');
+      updateHeaderAuth();
+      showToast(`🎒 Ton niveau : ${lv}`);
+      switchView('dashboard-view');
+    }
     // Progression : { idExpérience: { at, duration, attempts, level } }
     // En mode Supabase elle vient du serveur ; sinon elle reste dans le navigateur.
     let progressMap = (() => {
@@ -741,6 +865,7 @@
         localStorage.setItem('lab3d_done', JSON.stringify(progressMap));
         showToast('✓ Expérience réussie · تجربة ناجحة');
       }
+      if (!isTeacher()) document.querySelectorAll('#lab-overlay [onclick*="restart"]').forEach(b => b.remove());
       if (window.LabQuiz && LabQuiz.has(id)) LabQuiz.after(id);
     }
 
@@ -780,13 +905,15 @@
       const grid = document.getElementById('primary-levels-grid');
       if (!grid) return;
       const strip = document.getElementById('exp3d-list');
-      if (strip) strip.innerHTML = primaryLevels.flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e =>
+      if (strip) strip.innerHTML = primaryLevels.filter(l => isUnlocked(l.key)).flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e =>
         `<button class="exp3d-chip ${progressMap[e.id] ? 'ok' : ''}" style="--bg:${l.bg}" onclick="currentLevelKey='${l.key}';startLabExperiment('${e.id}')">
           <span class="exp3d-lv">${l.key}</span><span class="exp3d-ic">${e.icon || '🪴'}</span>
           <span class="exp3d-nm"><span dir="rtl">${e.nameAr}</span><small>${e.nameFr}</small></span>${progressMap[e.id] ? '<span class="exp3d-ok">✓</span>' : ''}</button>`)).join('');
       grid.innerHTML = primaryLevels.map(l => {
         const n = curriculumData[l.key].length;
-        return `<div class="level-card" tabindex="0" role="button" style="background:${l.bg}" onclick="loadExperiencesByLevel('${l.key}')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('${l.key}')">
+        const open = isUnlocked(l.key);
+        return `<div class="level-card ${open ? '' : 'locked'} ${open && !isTeacher() ? 'mine' : ''}" tabindex="0" role="button" style="background:${l.bg}" onclick="loadExperiencesByLevel('${l.key}')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('${l.key}')">
+          ${open ? (isTeacher() ? '' : '<span class="mine-badge">Mon niveau</span>') : '<span class="lock-badge">🔒</span>'}
           <div class="lv-num">${l.num}<small style="font-size:.9rem">AP</small></div>
           <div class="lv-icon">${l.icon}</div>
           <div class="lv-ar" dir="rtl">${l.ar}</div>
@@ -823,13 +950,15 @@
       const email = document.getElementById('reg-email').value.trim();
       const pass = document.getElementById('reg-pass').value;
       const pass2 = document.getElementById('reg-pass2').value;
+      const level = document.getElementById('reg-level').value;
       if (!last || !first || !cne || !pass) { formError('reg-error', "Remplis le nom, le prénom, le code Massar et le mot de passe."); return; }
+      if (!level) { formError('reg-error', "Choisis ton niveau dans la liste."); return; }
       if (pass.length < 6) { formError('reg-error', "Le mot de passe doit avoir au moins 6 caractères."); return; }
       if (pass !== pass2) { formError('reg-error', "Les deux mots de passe ne sont pas identiques."); return; }
       if (!document.getElementById('reg-cgu').checked) { formError('reg-error', "Coche la case pour accepter les conditions d’utilisation."); return; }
       formError('reg-error', '');
       // le mot de passe reste en mémoire le temps de choisir l'avatar, jamais dans le navigateur
-      pendingRegistration = { name, cne, email, pass };
+      pendingRegistration = { name, cne, email, pass, level };
       closeModal('register-modal');
       showView('avatar-view');
     }
@@ -848,15 +977,16 @@
         if (Backend.enabled) {
           btn.disabled = true; btn.textContent = 'Création du compte…';
           try {
-            const prof = await Backend.register({ name: r.name, massar: r.cne, email: r.email, password: r.pass, avatar: selectedAvatarIcon });
+            const prof = await Backend.register({ name: r.name, massar: r.cne, email: r.email, password: r.pass, avatar: selectedAvatarIcon, level: r.level });
             setUserFromProfile(prof);
+            if (currentUser && !currentUser.level) currentUser.level = r.level;
           } catch (e) {
             btn.disabled = false; btn.textContent = 'Valider mon Avatar →';
             formError('avatar-error', e.message);
             return;
           }
         } else {
-          currentUser = { name: r.name, cne: r.cne, email: r.email, avatar: selectedAvatarIcon, role: 'eleve' };
+          currentUser = { name: r.name, cne: r.cne, email: r.email, avatar: selectedAvatarIcon, role: 'eleve', level: r.level };
           localStorage.setItem('lab3d_user', JSON.stringify(currentUser));
         }
         pendingRegistration = null;
@@ -874,7 +1004,7 @@
 
     function setUserFromProfile(prof) {
       if (!prof) { currentUser = null; return; }
-      currentUser = { id: prof.id, name: prof.full_name || prof.massar, cne: prof.massar, avatar: prof.avatar || '👦🏽', role: prof.role };
+      currentUser = { id: prof.id, name: prof.full_name || prof.massar || (prof.is_admin ? 'Administrateur' : ''), cne: prof.massar, avatar: prof.avatar || '👦🏽', role: prof.is_admin ? 'admin' : (prof.role === 'admin' ? 'eleve' : prof.role), level: prof.level || null };
     }
 
     async function handleLogin() {
@@ -907,10 +1037,11 @@
     function updateHeaderAuth() {
       document.body.classList.toggle('app-mode', !!currentUser);
       const tb = document.getElementById('tb-user');
-      if (tb) tb.innerHTML = currentUser ? `<span class="tb-av">${esc(currentUser.avatar)}</span><span class="tb-name">${esc(currentUser.name)}</span><span class="tb-role">${currentUser.role === 'enseignant' ? 'Enseignant' : 'Élève'}</span>` : '';
+      if (tb) tb.innerHTML = currentUser ? `<span class="tb-av">${esc(currentUser.avatar)}</span><span class="tb-name">${esc(currentUser.name)}</span><span class="tb-role">${currentUser.role === 'admin' ? 'Administrateur' : currentUser.role === 'enseignant' ? 'Enseignant' : 'Élève' + (currentUser.level ? ' · ' + esc(currentUser.level) : '')}</span>` : '';
       const headerAuth = document.getElementById('header-auth');
       document.querySelectorAll('.nav-auth').forEach(el => el.style.display = currentUser ? '' : 'none');
-      document.querySelectorAll('.nav-teacher').forEach(el => el.style.display = currentUser && currentUser.role === 'enseignant' ? '' : 'none');
+      document.querySelectorAll('.nav-teacher').forEach(el => el.style.display = isTeacher() ? '' : 'none');
+      document.querySelectorAll('.nav-admin').forEach(el => el.style.display = currentUser && currentUser.role === 'admin' ? '' : 'none');
       if(currentUser) {
         headerAuth.innerHTML = `
           <div class="user-badge-top" role="button" tabindex="0" title="Mes expériences" onclick="switchView('progress-view')">
@@ -971,10 +1102,12 @@
       const exps = levels.flatMap(k => curriculumData[k].map(e => ({ ...e, level: k })));
       const by = {};
       data.progress.forEach(p => { (by[p.user_id] = by[p.user_id] || {})[p.experiment_id] = p; });
-      const rows = data.students.map(st => {
+      const students = filter === 'all' ? data.students : data.students.filter(st => !st.level || st.level === filter);
+      const rows = students.map(st => {
         const mine = by[st.id] || {};
         const n = exps.filter(e => mine[e.id]).length;
         return `<tr><td class="st-name">${esc(st.avatar)} ${esc(st.full_name)}<br><small>${esc(st.massar || '')}</small></td>
+          <td class="st-level"><select class="level-select small" aria-label="Niveau de ${esc(st.full_name)}" onchange="changeStudentLevel('${st.id}', this)">${levelOptions(st.level || '', '— Aucun —')}</select></td>
           <td class="st-count">${n}/${exps.length}</td>
           ${exps.map(e => { const p = mine[e.id]; return `<td class="${p ? 'cell-ok' : 'cell-no'}" title="${p ? fmtDate(p.completed_at) + ' · ' + fmtDur(p.duration_seconds) + (p.quiz_score != null ? ' · Quiz ' + p.quiz_score + '/3' : '') : 'Pas encore'}">${p ? '✓' + (p.quiz_score != null ? `<small class="qz-cell">${p.quiz_score}/3</small>` : '') : '·'}</td>`; }).join('')}</tr>`;
       }).join('');
@@ -982,17 +1115,140 @@
         <div class="teacher-tools"><label>Niveau : <select id="teacher-level" onchange="renderTeacherView()">
           <option value="all" ${filter === 'all' ? 'selected' : ''}>Tous</option>
           ${primaryLevels.map(l => `<option value="${l.key}" ${filter === l.key ? 'selected' : ''}>${l.key}</option>`).join('')}
-        </select></label><span>${data.students.length} élève${data.students.length > 1 ? 's' : ''}</span></div>
-        <div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>Élève</th><th>Total</th>
+        </select></label><span>${students.length} élève${students.length > 1 ? 's' : ''}</span></div>
+        <div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>Élève</th><th>Niveau</th><th>Total</th>
           ${exps.map(e => `<th title="${esc(e.nameFr || e.name)}"><div>${e.level}<br>${esc(e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'))}</div></th>`).join('')}</tr></thead>
-          <tbody>${rows || `<tr><td colspan="${exps.length + 2}">Aucun élève inscrit pour l’instant.</td></tr>`}</tbody></table></div>
+          <tbody>${rows || `<tr><td colspan="${exps.length + 3}">Aucun élève inscrit pour l’instant.</td></tr>`}</tbody></table></div>
         <div class="teacher-legend">${exps.map(e => `<span>${e.level} ${esc(e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'))} ${esc(e.nameFr || e.name)}</span>`).join('')}</div>`;
+    }
+
+    /* ---------- Administrateur ---------- */
+    async function adminSendCode() {
+      const email = document.getElementById('admin-email').value.trim();
+      if (!Backend.enabled) { formError('admin-error', "L’espace administrateur a besoin du serveur Supabase (voir le guide d’installation)."); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { formError('admin-error', 'Entre une adresse e‑mail valide.'); return; }
+      const btn = document.getElementById('admin-send-btn');
+      btn.disabled = true; btn.textContent = 'Envoi…';
+      try {
+        await Backend.adminSendCode(email);
+        formError('admin-error', '');
+        document.getElementById('admin-sent-msg').textContent = `📩 Un e‑mail a été envoyé à ${email}. Entre le code reçu (ou clique sur le lien de l’e‑mail).`;
+        document.getElementById('admin-code-step').style.display = 'flex';
+        btn.textContent = 'Renvoyer le code';
+        document.getElementById('admin-code').focus();
+      } catch (e) { formError('admin-error', e.message); btn.textContent = 'Recevoir le code par e‑mail'; }
+      btn.disabled = false;
+    }
+    async function adminVerify() {
+      const email = document.getElementById('admin-email').value.trim();
+      const code = document.getElementById('admin-code').value.trim();
+      if (!code) { formError('admin-error', 'Entre le code reçu par e‑mail.'); return; }
+      const btn = document.getElementById('admin-verify-btn');
+      btn.disabled = true;
+      try {
+        const prof = await Backend.adminVerify(email, code);
+        setUserFromProfile(prof);
+        formError('admin-error', '');
+        updateHeaderAuth();
+        showToast('🛡️ Connexion administrateur');
+        switchView('admin-view');
+      } catch (e) { formError('admin-error', e.message); }
+      btn.disabled = false;
+    }
+    let adminData = null;
+    async function renderAdminView(useCache) {
+      const box = document.getElementById('admin-content');
+      if (!useCache || !adminData) {
+        box.innerHTML = '<p class="section-subtitle">Chargement…</p>';
+        try { adminData = await Backend.adminOverview(); } catch (e) { box.innerHTML = `<p class="form-error" style="display:block">${esc(e.message)}</p>`; return; }
+      }
+      const { users, progress } = adminData;
+      const students = users.filter(u => u.role === 'eleve');
+      const teachers = users.filter(u => u.role === 'enseignant');
+      const by = {}; progress.forEach(p => (by[p.user_id] = by[p.user_id] || []).push(p));
+      const week = Date.now() - 7 * 864e5;
+      const newWeek = students.filter(u => new Date(u.created_at).getTime() > week).length;
+      const doneAll = progress.filter(p => students.some(u => u.id === p.user_id)).length;
+      const quizzes = progress.filter(p => p.quiz_score != null);
+      const qavg = quizzes.length ? (quizzes.reduce((t, p) => t + p.quiz_score, 0) / quizzes.length).toFixed(1) : null;
+      const allLevels = studentLevels.flatMap(g => g.keys.map(k => k[0]));
+      const perLevel = allLevels.map(k => [k, students.filter(u => u.level === k).length]);
+      const noLevel = students.filter(u => !u.level).length;
+      if (noLevel) perLevel.push(['Sans niveau', noLevel]);
+      const max = Math.max(1, ...perLevel.map(x => x[1]));
+      const q = (document.getElementById('admin-search') || {}).value || '';
+      const lf = (document.getElementById('admin-level') || {}).value || 'all';
+      const rows = users.filter(u => (lf === 'all' || (lf === 'none' ? !u.level : u.level === lf)) && [u.full_name, u.massar].join(' ').toLowerCase().includes(q.toLowerCase())).map(u => {
+        const mine = by[u.id] || [];
+        const last = mine.reduce((m, p) => p.completed_at > m ? p.completed_at : m, '');
+        const qz = mine.filter(p => p.quiz_score != null);
+        return `<tr>
+          <td class="st-name">${esc(u.avatar || '')} ${esc(u.full_name || '—')}<br><small>${esc(u.massar || '')}</small></td>
+          <td><select class="level-select small" aria-label="Niveau" onchange="adminSetLevel('${u.id}', this)">${levelOptions(u.level || '', '— Aucun —')}</select></td>
+          <td><select class="level-select small" aria-label="Rôle" onchange="adminSetRole('${u.id}', this)"><option value="eleve" ${u.role === 'eleve' ? 'selected' : ''}>Élève</option><option value="enseignant" ${u.role === 'enseignant' ? 'selected' : ''}>Enseignant</option></select></td>
+          <td>${fmtDate(u.created_at)}</td>
+          <td class="num">${mine.length}</td>
+          <td class="num">${qz.length ? (qz.reduce((t, p) => t + p.quiz_score, 0) / qz.length).toFixed(1) + ' / 3' : '—'}</td>
+          <td>${last ? fmtDate(last) : '—'}</td>
+        </tr>`;
+      }).join('');
+      box.innerHTML = `
+        <div class="adm-kpis">
+          <div class="adm-kpi"><small>Élèves inscrits</small><b>${students.length}</b></div>
+          <div class="adm-kpi"><small>Nouveaux (7 derniers jours)</small><b>${newWeek}</b></div>
+          <div class="adm-kpi"><small>Enseignants</small><b>${teachers.length}</b></div>
+          <div class="adm-kpi"><small>Expériences terminées</small><b>${doneAll}</b></div>
+          <div class="adm-kpi"><small>Moyenne des quiz</small><b>${qavg != null ? qavg + ' / 3' : '—'}</b></div>
+        </div>
+        <section class="adm-card">
+          <h3>Élèves par niveau</h3>
+          <div class="adm-bars">${perLevel.map(([k, n]) => `<div class="adm-bar" title="${esc(k)} : ${n} élève${n > 1 ? 's' : ''}"><span class="ab-k">${esc(k)}</span><span class="ab-track"><span class="ab-fill" style="width:${n ? Math.max(2, 100 * n / max) : 0}%"></span></span><span class="ab-n">${n}</span></div>`).join('')}</div>
+        </section>
+        <section class="adm-card">
+          <div class="adm-tools">
+            <h3>Suivi des comptes</h3>
+            <input type="search" id="admin-search" placeholder="Nom ou code Massar…" value="${esc(q)}" oninput="renderAdminView(true)">
+            <select id="admin-level" onchange="renderAdminView(true)"><option value="all">Tous les niveaux</option>${allLevels.map(k => `<option value="${k}" ${lf === k ? 'selected' : ''}>${k}</option>`).join('')}<option value="none" ${lf === 'none' ? 'selected' : ''}>Sans niveau</option></select>
+            <button class="ov-btn ghost" onclick="exportAdminCsv()">⬇️ Exporter (CSV)</button>
+          </div>
+          <div class="teacher-table-wrap"><table class="teacher-table adm-table"><thead><tr><th>Nom</th><th>Niveau</th><th>Rôle</th><th>Inscrit le</th><th>Expériences</th><th>Quiz</th><th>Dernière activité</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="7">Aucun compte trouvé.</td></tr>'}</tbody></table></div>
+        </section>`;
+      if (q) { const i = document.getElementById('admin-search'); i.focus(); i.setSelectionRange(q.length, q.length); }
+    }
+    async function adminSetLevel(id, sel) {
+      sel.disabled = true;
+      try { await Backend.setStudentLevel(id, sel.value); const u = adminData.users.find(u => u.id === id); if (u) u.level = sel.value || null; showToast('Niveau changé : ' + (sel.value || 'aucun')); renderAdminView(true); }
+      catch (e) { showToast(e.message, true); sel.disabled = false; }
+    }
+    async function adminSetRole(id, sel) {
+      sel.disabled = true;
+      try { await Backend.setUserRole(id, sel.value); const u = adminData.users.find(u => u.id === id); if (u) u.role = sel.value; showToast(sel.value === 'enseignant' ? 'Compte passé enseignant' : 'Compte passé élève'); renderAdminView(true); }
+      catch (e) { showToast(e.message, true); sel.disabled = false; }
+    }
+    function exportAdminCsv() {
+      if (!adminData) return;
+      const by = {}; adminData.progress.forEach(p => (by[p.user_id] = by[p.user_id] || []).push(p));
+      const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [['Nom', 'Code Massar', 'Niveau', 'Rôle', 'Inscrit le', 'Expériences terminées', 'Quiz moyen'].map(cell).join(';')]
+        .concat(adminData.users.map(u => { const m = by[u.id] || []; const qz = m.filter(p => p.quiz_score != null);
+          return [u.full_name, u.massar, u.level, u.role, (u.created_at || '').slice(0, 10), m.length, qz.length ? (qz.reduce((t, p) => t + p.quiz_score, 0) / qz.length).toFixed(1) : ''].map(cell).join(';'); }));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'labo3d-eleves.csv'; a.click();
+    }
+
+    async function changeStudentLevel(id, sel) {
+      sel.disabled = true;
+      try { await Backend.setStudentLevel(id, sel.value); showToast('Niveau changé : ' + (sel.value || 'aucun')); }
+      catch (e) { showToast(e.message, true); }
+      sel.disabled = false;
     }
 
     function showAuth(mode) {
       const v = document.getElementById('auth-view');
       v.dataset.mode = mode;
-      formError('reg-error', ''); formError('login-error', '');
+      formError('reg-error', ''); formError('login-error', ''); formError('admin-error', '');
       document.body.classList.remove('app-mode');
       showView('auth-view');
       gsap.fromTo('.auth-card', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35 });
@@ -1006,7 +1262,7 @@
     }
 
     /* ---------- Tableau de bord élève ---------- */
-    function all3D() { return primaryLevels.flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e => ({ ...e, level: l.key, lv: l }))); }
+    function all3D() { return primaryLevels.filter(l => isUnlocked(l.key)).flatMap(l => curriculumData[l.key].filter(e => e.engine).map(e => ({ ...e, level: l.key, lv: l }))); }
     function expIcon(e) { return e.icon || (e.engine === 'plantation' ? '🪴' : '🧪'); }
     function openExp(level, id) { currentLevelKey = level; startLabExperiment(id); }
 
@@ -1014,23 +1270,30 @@
       if (!currentUser) return;
       const first = String(currentUser.name || '').split(' ')[0];
       document.getElementById('dash-hello').textContent = `Bienvenue ${first} dans ton Labo 3D !`;
+      const lvEl = document.getElementById('dash-level');
+      if (lvEl) lvEl.innerHTML = currentUser.role === 'admin' ? '🛡️ Administrateur · tous les niveaux' : isTeacher() ? '👩‍🏫 Enseignant · tous les niveaux' : (myLevel() ? `🎒 Mon niveau : <b>${esc(myLevel())}</b>` : '<a onclick="askLevel()">🎒 Choisis ton niveau →</a>');
+      if (!isTeacher() && !myLevel()) setTimeout(askLevel, 300);
       const exps = all3D();
       const done = exps.filter(e => progressMap[e.id]);
       const todo = exps.filter(e => !progressMap[e.id]);
       const next = todo[0] || exps[0];
+      const mk = myLevelKey();
       const quick = [
         ['⚗️', 'Lancer une simulation 3D', "switchView('cycles-view')", 'q-blue'],
-        [expIcon(next), (todo.length ? 'Continuer : ' : 'Refaire : ') + (next.nameFr || next.name), `openExp('${next.level}','${next.id}')`, 'q-purple'],
+        next ? [expIcon(next), (todo.length ? 'Continuer : ' : 'Mon résultat : ') + (next.nameFr || next.name), `openExp('${next.level}','${next.id}')`, 'q-purple']
+             : ['🧪', 'Les expériences de ma classe', mk ? `loadExperiencesByLevel('${mk}')` : 'askLevel()', 'q-purple'],
         ['📋', 'Voir mes résultats', "switchView('progress-view')", 'q-green'],
-        currentUser.role === 'enseignant' ? ['👩‍🏫', 'Tableau de bord enseignant', "switchView('teacher-view')", 'q-orange'] : ['🎯', 'Choisir mon niveau', "switchView('levels-view')", 'q-orange']
+        currentUser.role === 'admin' ? ['🛡️', 'Administration', "switchView('admin-view')", 'q-orange']
+        : isTeacher() ? ['👩‍🏫', 'Tableau de bord enseignant', "switchView('teacher-view')", 'q-orange']
+          : ['🎯', myLevel() ? 'Mon niveau : ' + myLevel() : 'Choisir mon niveau', mk ? `loadExperiencesByLevel('${mk}')` : 'askLevel()', 'q-orange']
       ];
       document.getElementById('quick-grid').innerHTML = quick.map(q => `<button class="quick ${q[3]}" onclick="${q[2]}"><span class="qi">${q[0]}</span><span class="qt">${esc(q[1])}</span><b>→</b></button>`).join('');
       const list = (todo.length ? todo : exps).slice(0, 4);
-      document.getElementById('todo-list').innerHTML = (todo.length ? '' : '<p class="todo-all">🎉 Tu as terminé toutes les expériences 3D ! Tu peux les refaire.</p>') + list.map(e => `
+      document.getElementById('todo-list').innerHTML = (!exps.length ? `<p class="todo-all">🧪 Les expériences 3D de ${esc(myLevel() || 'ton niveau')} arrivent bientôt. En attendant, tu peux voir le programme de ta classe.</p>` : todo.length ? '' : '<p class="todo-all">🎉 Tu as terminé toutes les expériences 3D de ton niveau ! Tu peux revoir tes résultats.</p>') + list.map(e => `
         <div class="todo">
           <div class="todo-th" style="background:${e.lv.bg}">${expIcon(e)}</div>
           <div class="todo-tx"><b><span dir="rtl">${e.nameAr}</span> · ${esc(e.nameFr)}</b><small>${e.level} · ${esc(e.notion)}</small><span class="pill">${progressMap[e.id] ? '✓ Réussie' : 'Expérience 3D'}</span></div>
-          <button class="todo-go" onclick="openExp('${e.level}','${e.id}')">Accéder →</button>
+          <button class="todo-go" onclick="openExp('${e.level}','${e.id}')">${progressMap[e.id] && !isTeacher() ? 'Résultat →' : 'Accéder →'}</button>
         </div>`).join('');
       const pct = exps.length ? Math.round(100 * done.length / exps.length) : 0;
       const secs = Object.values(progressMap).reduce((t, p) => t + (p && p.duration ? p.duration : 0), 0);
@@ -1050,7 +1313,7 @@
       q = (q || '').trim().toLowerCase();
       if (q.length < 2) { box.innerHTML = ''; return; }
       const pool = [...primaryLevels.flatMap(l => curriculumData[l.key].map(e => ({ e, level: l.key }))), ...['Collège', 'Lycée'].flatMap(k => (curriculumData[k] || []).map(e => ({ e, level: k })))];
-      const hits = pool.filter(({ e }) => [e.name, e.nameFr, e.nameAr, e.notion, e.desc].join(' ').toLowerCase().includes(q)).slice(0, 7);
+      const hits = pool.filter(({ level }) => isUnlocked(level)).filter(({ e }) => [e.name, e.nameFr, e.nameAr, e.notion, e.desc].join(' ').toLowerCase().includes(q)).slice(0, 7);
       box.innerHTML = hits.length ? hits.map(({ e, level }) => `<a onclick="document.getElementById('exp-search').value='';openExp('${level}','${e.id}')"><span>${expIcon(e)}</span><span><b>${esc(e.nameFr || e.name)}</b><small>${esc(level)} · ${esc(e.notion || '')}</small></span></a>`).join('') : '<div class="sr-none">Aucune expérience trouvée</div>';
     }
     document.addEventListener('click', e => { if (!e.target.closest('.tb-search')) { const b = document.getElementById('search-results'); if (b) b.innerHTML = ''; } });
@@ -1073,8 +1336,11 @@
       });
       const sr = document.getElementById('search-results'); if (sr) sr.innerHTML = '';
       if (viewId === 'dashboard-view') setTimeout(renderDashboard, 0);
+      if (viewId === 'cycles-view') renderCycles();
+      if (viewId === 'levels-view') renderPrimaryLevels();
       if (viewId === 'progress-view') setTimeout(renderProgressView, 0);
       if (viewId === 'teacher-view') setTimeout(renderTeacherView, 0);
+      if (viewId === 'admin-view') { if (!currentUser || currentUser.role !== 'admin') { switchView('dashboard-view'); return; } setTimeout(renderAdminView, 0); }
       if (animationFrameId) {
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
@@ -1098,6 +1364,7 @@
     }
 
     function loadExperiencesByLevel(levelName) {
+      if (!isUnlocked(levelName)) { lockedMsg(); return; }
       currentLevelKey = levelName;
       const grid = document.getElementById('exp-list-grid');
       const meta = primaryLevels.find(l => l.key === levelName);
@@ -1108,7 +1375,7 @@
         grid.innerHTML += `
           <div class="card-item" onclick="startLabExperiment('${exp.id}')">
             ${exp.isNew ? '<span class="badge-new">3D interactif</span>' : ''}
-            ${done ? '<span class="badge-done">✓ Réussie</span>' : ''}
+            ${done ? `<span class="badge-done">${isTeacher() ? '✓ Réussie' : '🔒 Terminée · voir le résultat'}</span>` : ''}
             <div class="card-icon">${exp.icon || (exp.engine ? '🪴' : '🧪')}</div>
             ${exp.nameAr ? `<div class="exp-ar" dir="rtl">${exp.nameAr}</div><h3>${exp.nameFr}</h3>` : `<h3>${exp.name}</h3>`}
             <p><b>Notion :</b> ${exp.notion}</p>
@@ -1136,12 +1403,16 @@
       }
       const list = curriculumData[levelKey];
       const i = list.findIndex(e => e.id === currentExpData.id);
-      const next = list[(i + 1) % list.length];
-      if (next.id === currentExpData.id) { switchView('exp-list-view'); return; }
+      let next = list[(i + 1) % list.length];
+      if (!isTeacher()) next = list.slice(i + 1).concat(list.slice(0, i)).find(e => !progressMap[e.id]) || currentExpData;
+      if (next.id === currentExpData.id) { if (levelKey) loadExperiencesByLevel(levelKey); else switchView('exp-list-view'); return; }
       startLabExperiment(next.id, true);
     }
 
     function startLabExperiment(expId, reload) {
+      const expLevel = Object.keys(curriculumData).find(k => k !== 'Primaire' && curriculumData[k].some(e => e.id === expId));
+      if (expLevel && !isUnlocked(expLevel)) { lockedMsg(); return; }
+      if (expLocked(expId)) { showResult(expId); return; }
       expStartedAt = Date.now();
       for (let level in curriculumData) {
         let found = curriculumData[level].find(e => e.id === expId);
@@ -1407,6 +1678,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById('reg-level').innerHTML = levelOptions('');
       if (Backend.enabled) {
         // la session Supabase fait foi : on ignore l'ancien utilisateur local
         currentUser = null; progressMap = {};
@@ -1415,7 +1687,7 @@
           if (prof) { try { await loadProgress(); } catch (e) {} }
           updateHeaderAuth();
           renderPrimaryLevels();
-          if (currentUser) switchView('dashboard-view');
+          if (currentUser) switchView(currentUser.role === 'admin' ? 'admin-view' : 'dashboard-view');
         });
       }
       updateHeaderAuth();

@@ -28,6 +28,11 @@
     const { data, error } = await client.from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (error) throw error;
     profile = data;
+    if (profile) {
+      // administrateur : vérifié par le serveur (bon e-mail + connexion par code reçu par e-mail)
+      const r = await client.rpc('is_admin');
+      profile.is_admin = !r.error && r.data === true;
+    }
     return profile;
   }
 
@@ -43,10 +48,10 @@
       try { return await loadProfile(); } catch (e) { console.warn('[Lab3D] profil', e); return null; }
     },
 
-    async register({ name, massar, email, password, avatar }) {
+    async register({ name, massar, email, password, avatar, level }) {
       const { data, error } = await client.auth.signUp({
         email: massarEmail(massar), password,
-        options: { data: { full_name: name, massar, contact_email: email || '', avatar: avatar || '👦🏽' } }
+        options: { data: { full_name: name, massar, contact_email: email || '', avatar: avatar || '👦🏽', level: level || '' } }
       });
       if (error) throw new Error(frError(error));
       if (!data.session) throw new Error(frError({ message: 'Email not confirmed' }));
@@ -59,6 +64,36 @@
       return await loadProfile();
     },
 
+    // Administrateur : un seul e-mail, connexion par code envoyé par e-mail (pas de mot de passe)
+    async adminSendCode(email) {
+      email = String(email || '').trim().toLowerCase();
+      const ok = await client.rpc('admin_email_ok', { p_email: email });
+      if (ok.error) throw new Error(frError(ok.error));
+      if (ok.data !== true) throw new Error("Cet e-mail n'est pas l'e-mail administrateur.");
+      const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw new Error(/rate limit|security purposes/i.test(error.message) ? 'Trop de demandes : attends quelques minutes avant de redemander un code.' : frError(error));
+    },
+    async adminVerify(email, code) {
+      const { error } = await client.auth.verifyOtp({ email: String(email).trim().toLowerCase(), token: String(code).trim(), type: 'email' });
+      if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'Code incorrect ou expiré. Redemande un code.' : frError(error));
+      const prof = await loadProfile();
+      if (!prof || !prof.is_admin) { await client.auth.signOut(); profile = null; throw new Error("Ce compte n'est pas administrateur."); }
+      return prof;
+    },
+    async adminOverview() {
+      const [p, g] = await Promise.all([
+        client.from('profiles').select('id, full_name, massar, avatar, level, role, created_at').order('created_at', { ascending: false }),
+        client.from('experiment_progress').select('*')
+      ]);
+      if (p.error) throw new Error(frError(p.error));
+      if (g.error) throw new Error(frError(g.error));
+      return { users: (p.data || []).filter(u => u.role !== 'admin' && u.id !== profile.id), progress: g.data || [] };
+    },
+    async setUserRole(userId, role) {
+      const { error } = await client.rpc('set_user_role', { p_user: userId, p_role: role });
+      if (error) throw new Error(frError(error));
+    },
+
     async logout() { if (client) await client.auth.signOut(); profile = null; },
 
     async updateAvatar(avatar) {
@@ -66,6 +101,20 @@
       const { error } = await client.from('profiles').update({ avatar }).eq('id', profile.id);
       if (error) throw new Error(frError(error));
       profile.avatar = avatar;
+    },
+
+    // L'élève choisit son niveau une seule fois ; ensuite seul l'enseignant peut le changer.
+    async setLevel(level) {
+      if (!profile) return;
+      const { error } = await client.from('profiles').update({ level }).eq('id', profile.id);
+      if (error) throw new Error(frError(error));
+      profile.level = level;
+    },
+
+    // Enseignant : changer le niveau d'un élève
+    async setStudentLevel(userId, level) {
+      const { error } = await client.rpc('set_student_level', { p_user: userId, p_level: level });
+      if (error) throw new Error(frError(error));
     },
 
     async recordCompletion(experimentId, level, durationSeconds) {
@@ -96,7 +145,7 @@
       ]);
       if (p.error) throw new Error(frError(p.error));
       if (g.error) throw new Error(frError(g.error));
-      return { students: (p.data || []).filter(s => s.role !== 'enseignant'), progress: g.data || [] };
+      return { students: (p.data || []).filter(s => s.role === 'eleve'), progress: g.data || [] };
     }
   };
   window.Backend = Backend;

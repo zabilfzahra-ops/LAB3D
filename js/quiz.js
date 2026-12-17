@@ -109,7 +109,7 @@
       }).join('')}
       ${finished ? `<div class="qz-score">${'⭐'.repeat(score)}${'☆'.repeat(d.q.length - score)}<br><b>${score} / ${d.q.length}</b> · ${score === d.q.length ? '<span dir="rtl">ممتاز!</span> Excellent !' : score ? '<span dir="rtl">جيد!</span> Bien joué !' : '<span dir="rtl">حاول مرة أخرى</span> · Réessaie !'}</div>
         <div class="qz-actions">
-          <button class="ov-btn ghost" onclick="LabQuiz.show('${cur.id}')">↺ <span>أعد الاختبار / Refaire</span></button>
+          ${window.canRestartLab && !window.canRestartLab() ? '' : `<button class="ov-btn ghost" onclick="LabQuiz.show('${cur.id}')">↺ <span>أعد الاختبار / Refaire</span></button>`}
           <button class="ov-btn ghost" onclick="LabQuiz.hide()">🔬 <span>المختبر / Revoir le labo</span></button>
           <button class="ov-btn main" onclick="LabQuiz.hide();goToNextExperiment()"><span>التجربة التالية / Suivante</span> →</button>
         </div>` : `<div class="qz-progress">${nDone} / ${d.q.length}</div>`}
