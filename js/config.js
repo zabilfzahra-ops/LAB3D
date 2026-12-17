@@ -7,6 +7,6 @@
  * (la progression reste dans le navigateur).
  */
 window.LAB3D_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://gwnlnnmwlkuyfwuepfgh.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_KRfJPR2BjK1yLnRnO63ikw_98oSTly0'
 };
