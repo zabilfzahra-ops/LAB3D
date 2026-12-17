@@ -7,6 +7,9 @@
  * (la progression reste dans le navigateur).
  */
 window.LAB3D_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://gwnlnnmwlkuyfwuepfgh.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_KRfJPR2BjK1yLnRnO63ikw_98oSTly0',
+  // Les comptes élèves utilisent cette boîte avec un « + » (ex. zabilfzahra+m123@gmail.com),
+  // car Supabase refuse les adresses inventées. Aucun e-mail n'est envoyé aux élèves.
+  ACCOUNTS_EMAIL: 'zabilfzahra@gmail.com'
 };

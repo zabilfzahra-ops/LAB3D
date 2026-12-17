@@ -42,6 +42,17 @@
   function beaker(opts) {
     opts = opts || {};
     const r = opts.r || 0.32, h = opts.h || 0.6;
+    if (window.KitModels) {
+      const g = window.KitModels.beakerShell(r, h);
+      const liqGeo = new THREE.CylinderGeometry(r - 0.008, r * 0.95, 1, 40); liqGeo.translate(0, 0.5, 0);
+      const liquid = new THREE.Mesh(liqGeo, M.liquid(opts.color || 0x7cc7ff, opts.opacity));
+      liquid.position.y = 0.015; liquid.renderOrder = 1;
+      g.add(liquid);
+      g.add(proxy(r + 0.12, h + 0.1, h / 2));
+      g.userData.liquid = liquid; g.userData.h = h; g.userData.r = r;
+      setLevel(g, opts.level == null ? 0.6 : opts.level);
+      return g;
+    }
     const g = new THREE.Group();
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, h, 36, 1, true), M.glass());
     wall.position.y = h / 2;
@@ -75,6 +86,12 @@
 
   // Pot / bocal de produit (sel, sable, sucre…)
   function productJar(color, labelAr, labelFr, grain) {
+    if (window.KitModels) {
+      const kind = grain ? 'sand' : /SEL/.test(labelFr) ? 'salt' : 'sugar';
+      const j = window.KitModels.jarProduct(kind, labelAr, labelFr, kind === 'sand' ? 0x16a34a : kind === 'salt' ? 0x2563eb : 0xdc2626);
+      j.add(proxy(0.28, 0.55, 0.25));
+      return j;
+    }
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.42, 28, 1, true), M.glass({ opacity: 0.25 }));
     body.position.y = 0.21;
@@ -97,6 +114,11 @@
   }
 
   function spoon() {
+    if (window.KitModels) {
+      const w = new THREE.Group(); w.add(window.KitModels.teaspoon());
+      w.add(proxy(0.22, 0.25, 0.1, 2.2));
+      return w;
+    }
     const g = new THREE.Group();
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.6, 10), M.metal());
     handle.rotation.z = Math.PI / 2; handle.position.x = -0.25;
@@ -182,7 +204,8 @@
   function renderOverlay() {
     const o = document.getElementById('lab-overlay'); if (!o) return;
     const extra = K.def.overlay ? K.def.overlay(api()) : '';
-    o.innerHTML = (extra || '') + `<div class="ov-row"><button class="ov-btn ghost" onclick="LabKit.restart()">↺ <span>أعد / Recommencer</span></button></div>`;
+    const canRedo = !window.canRestartLab || window.canRestartLab();
+    o.innerHTML = (extra || '') + (canRedo ? `<div class="ov-row"><button class="ov-btn ghost" onclick="LabKit.restart()">↺ <span>أعد / Recommencer</span></button></div>` : '');
   }
 
   /* ------------------------------------------------------------------ */
@@ -202,6 +225,11 @@
       // Un outil que l'élève peut prendre
       tool(obj, id, opts) {
         obj.userData.kit = Object.assign({ id, draggable: true, lift: 0.45 }, opts || {});
+        // objets à manipuler plus grands, comme dans la plantation
+        const sc = obj.userData.kit.scale != null ? obj.userData.kit.scale : (K.def.toolScale != null ? K.def.toolScale : 1.45);
+        if (sc !== 1) obj.scale.multiplyScalar(sc);
+        obj.userData.baseScale = obj.scale.x;
+        if (sc !== 1) obj.traverse(c => { if (c.userData.isProxy) c.scale.multiplyScalar(1.12 / sc); });
         obj.userData.home = obj.position.clone();
         obj.userData.homeRot = obj.rotation.clone();
         K.items.push(obj); K.root.add(obj); return obj;
@@ -263,7 +291,16 @@
     K.items.forEach(o => { if (!o.visible || o.userData.kit.disabled) return; o.traverse(c => { if (c.userData.isProxy) { c.userData.owner = o; proxies.push(c); } }); });
     const hits = K.ray.intersectObjects(proxies, false);
     // on préfère un outil à une cible quand les deux se superposent
-    const tool = hits.find(h => h.object.userData.owner.userData.kit.draggable);
+    // parmi les outils touchés, on garde celui dont le centre à l'écran est le plus proche du doigt
+    let tool = null, best = Infinity;
+    const v = new THREE.Vector3(), bb = new THREE.Box3();
+    hits.forEach(h => {
+      const o = h.object.userData.owner;
+      if (!o.userData.kit.draggable) return;
+      bb.setFromObject(o); bb.getCenter(v); v.project(K.ctx.camera);
+      const d = Math.hypot(v.x - K.ptr.x, v.y - K.ptr.y);
+      if (d < best) { best = d; tool = h; }
+    });
     const h = tool || hits[0];
     return h ? h.object.userData.owner : null;
   }
@@ -353,7 +390,7 @@
     gsap.to(o.position, { x: h.x, y: h.y, z: h.z, duration: 0.45, ease: 'power2.out' });
     if (r) gsap.to(o.rotation, { x: r.x, y: r.y, z: r.z, duration: 0.45 });
   }
-  function bounce(o) { gsap.fromTo(o.scale, { x: 1.15, y: 1.15, z: 1.15 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'elastic.out(1,0.4)' }); }
+  function bounce(o) { const b = o.userData.baseScale || (o.userData.baseScale = o.scale.x); gsap.fromTo(o.scale, { x: b * 1.15, y: b * 1.15, z: b * 1.15 }, { x: b, y: b, z: b, duration: 0.5, ease: 'elastic.out(1,0.4)' }); }
   function wobble(o) { gsap.fromTo(o.rotation, { z: o.rotation.z + 0.12 }, { z: o.rotation.z, duration: 0.6, ease: 'elastic.out(1,0.3)' }); }
 
   /* ------------------------------------------------------------------ */
@@ -395,6 +432,16 @@
     }
   }
 
+  // Rapproche les objets les uns des autres (scène plus dense, caméra plus proche)
+  function compact(f) {
+    if (f === 1) return;
+    K.items.forEach(o => {
+      if (o.parent !== K.root) return;
+      o.position.x *= f; o.position.z = 0.2 + (o.position.z - 0.2) * f;
+      if (o.userData.home) { o.userData.home.x = o.position.x; o.userData.home.z = o.position.z; }
+    });
+  }
+
   function fitCamera() {
     const { camera, controls, container } = K.ctx;
     const aspect = (container.clientWidth || 1) / (container.clientHeight || 1);
@@ -415,13 +462,17 @@
     if (box.isEmpty()) return;
     const corners = [];
     [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
-    const dir = camera.position.clone().sub(controls.target);
-    for (let i = 0; i < 20; i++) {
-      camera.updateMatrixWorld();
-      const ok = corners.every(c => { const v = c.clone().project(camera); return Math.abs(v.x) < 0.9 && v.y < 0.8 && v.y > -0.72; });
+    // vise le centre des objets et part de très près, puis recule juste assez
+    const ctr = box.getCenter(new THREE.Vector3());
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    controls.target.set(ctr.x, TABLE_Y + 0.25, ctr.z);
+    let d = 2;
+    for (let i = 0; i < 60; i++) {
+      camera.position.copy(controls.target).addScaledVector(dir, d);
+      camera.lookAt(controls.target); camera.updateMatrixWorld();
+      const ok = corners.every(c => { const v = c.clone().project(camera); return Math.abs(v.x) < 0.94 && v.y < 0.78 && v.y > -0.8; });
       if (ok) break;
-      dir.multiplyScalar(1.07);
-      camera.position.copy(controls.target).add(dir);
+      d *= 1.04;
     }
     controls.update();
   }
@@ -436,7 +487,7 @@
     const c = ctx.container;
     K = {
       ctx, def, expId, step: 0, items: [], tweens: [], busy: false, table: null,
-      portrait: (c.clientWidth || 1) / (c.clientHeight || 1) < 0.95,
+      portrait: (c.clientWidth || 1) / (c.clientHeight || 1) < 1.3,
       ray: new THREE.Raycaster(), ptr: new THREE.Vector2(), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), tmp: new THREE.Vector3()
     };
     K.root = new THREE.Group(); K.root.name = 'kit-' + expId; ctx.scene.add(K.root);
@@ -450,6 +501,7 @@
     K.ring.rotation.x = Math.PI / 2; K.ring.visible = false; K.root.add(K.ring);
 
     def.build(api());
+    compact(def.compact != null ? def.compact : 0.8);
     fitCamera();
     const ctl = ctx.controls;
     ctl.enablePan = false; ctl.minDistance = 3; ctl.maxDistance = 14;
@@ -497,6 +549,7 @@
 
   function restart() {
     if (!K) return;
+    if (window.LabQuiz) LabQuiz.hide();
     const ctx = K.ctx, id = K.expId;
     stop(); start(ctx, id);
   }

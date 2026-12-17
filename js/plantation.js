@@ -485,7 +485,7 @@
       <div class="ov-row">
         <button class="ov-btn ghost" onclick="PlantationLab.toggleXray()">${S.xray ? '🪴 <span>الأصيص / Pot</span>' : '👁️ <span>تحت التراب / Sous la terre</span>'}</button>
         <button class="ov-btn main" id="next-day-btn" onclick="PlantationLab.nextDay()" ${S.needsWater || S.day >= LAST_DAY || S.busy ? 'disabled' : ''}>☀️ <span>اليوم الموالي / Jour suivant</span></button>
-        <button class="ov-btn ghost" onclick="PlantationLab.restart()">↺</button>
+        ${!window.canRestartLab || window.canRestartLab() ? '<button class="ov-btn ghost" onclick="PlantationLab.restart()">↺</button>' : ''}
       </div>`;
   }
 
@@ -1061,6 +1061,7 @@
 
   function restart() {
     if (!S) return;
+    if (window.LabQuiz) LabQuiz.hide();
     const ctx = S.ctx;
     stop();
     start(ctx);
