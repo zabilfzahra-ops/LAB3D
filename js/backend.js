@@ -10,13 +10,22 @@
 
   // L'élève se connecte avec son code Massar : on en fait une adresse technique
   // (Supabase demande un e-mail). L'e-mail réel est gardé dans le profil.
-  const massarEmail = m => `${String(m).trim().toLowerCase().replace(/[^a-z0-9]/g, '')}@eleves.lab3d.ma`;
+  // Supabase refuse les adresses dont le domaine n'existe pas : on utilise donc
+  // la boîte de l'administrateur avec un « + » (ex. prof+m123@gmail.com).
+  // Aucun e-mail n'est envoyé aux élèves (confirmation d'e-mail désactivée).
+  const massarEmail = m => {
+    const code = String(m).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    const base = String(cfg.ACCOUNTS_EMAIL || '').trim().toLowerCase();
+    const at = base.indexOf('@');
+    return at > 0 ? `${base.slice(0, at)}+m${code}${base.slice(at)}` : `${code}@eleves.lab3d.ma`;
+  };
 
   function frError(e) {
     const m = (e && (e.message || e.error_description)) || String(e);
     if (/Invalid login credentials/i.test(m)) return 'Code Massar ou mot de passe incorrect.';
     if (/already registered|already exists|duplicate/i.test(m)) return 'Un compte existe déjà avec ce code Massar. Connecte‑toi.';
     if (/at least 6|Password should be/i.test(m)) return 'Le mot de passe doit avoir au moins 6 caractères.';
+    if (/Email address .* is invalid|email_address_invalid/i.test(m)) return 'Code Massar refusé par le serveur : vérifie ACCOUNTS_EMAIL dans js/config.js.';
     if (/Email not confirmed/i.test(m)) return 'Compte pas encore confirmé : désactive la confirmation d’e‑mail dans Supabase (voir le guide).';
     if (/fetch|network/i.test(m)) return 'Pas de connexion au serveur. Vérifie Internet.';
     return m;

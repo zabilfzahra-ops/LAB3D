@@ -23,7 +23,7 @@ Menu **Authentication** → **Sign In / Providers** → **Email** → désactive
 
 1. Menu **Project Settings** → **API** (ou **Data API** / **API Keys**).
 2. Copie **Project URL** et la clé **anon public**.
-3. Ouvre `js/config.js` et remplis :
+3. Ouvre `js/config.js` et remplis (ACCOUNTS_EMAIL = l’e‑mail de l’administrateur : Supabase refuse les adresses inventées, donc les comptes élèves deviennent `admin+m<code>@…`) :
 
 ```js
 window.LAB3D_CONFIG = {
