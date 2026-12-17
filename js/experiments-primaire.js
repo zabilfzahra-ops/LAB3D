@@ -34,7 +34,7 @@
       // Aquarium
       const tank = KM.tank(W, D, H, 0.55);
       tank.add(api.proxy(Math.max(W, D) / 2, H, H / 2));
-      tank.position.copy(api.at([0, pick(api, 0.15, 0.35)]));
+      tank.position.copy(api.at([0, pick(api, 0.15, -0.55)]));
       api.target(tank, 'tank', { radius: W / 2 + 0.1 });
       s.tank = tank; s.surf = tank.userData.surf;
 
@@ -46,7 +46,7 @@
       };
       s.info = info;
       const spots = api.portrait
-        ? { cork: [-1.25, -1.0], key: [-0.45, -1.15], apple: [0.45, -1.15], stone: [1.25, -1.0], bottle: [-1.2, 1.55], clay: [1.2, 1.55] }
+        ? { cork: [-1.35, 0.5], key: [-0.5, 0.55], apple: [0.45, 0.55], stone: [1.3, 0.5], bottle: [-1.5, 1.85], clay: [1.5, 1.85] }
         : { cork: [-2.1, -0.7], key: [-1.9, 0.35], apple: [-1.8, 1.35], stone: [1.9, -0.7], bottle: [2.0, 0.4], clay: [1.75, 1.35] };
       Object.keys(mk).forEach(id => {
         const o = mk[id]();
@@ -58,13 +58,13 @@
 
       // Cruche d'eau (pour remplir la bouteille)
       const jug = KM.jug(); jug.add(api.proxy(0.3, 0.6, 0.3));
-      jug.position.copy(api.at(pick(api, [0.65, 1.55], [-0.6, 1.6])));
+      jug.position.copy(api.at(pick(api, [0.65, 1.55], [-0.6, 1.95])));
       api.target(jug, 'jug', { radius: 0.45 });
 
       // Planche à modeler
       const board = KM.board(0.7, 0.5); board.add(api.proxy(0.4, 0.2, 0.05));
       const lab = api.labelSprite('عجين · Pâte'); lab.position.set(0, 0.3, 0); lab.scale.set(0.6, 0.19, 1); board.add(lab);
-      board.position.copy(api.at(pick(api, [-0.65, 1.55], [0.6, 1.6])));
+      board.position.copy(api.at(pick(api, [-0.65, 1.55], [0.5, 1.95])));
       api.target(board, 'board', { radius: 0.45 });
 
       api.setTable({ titleAr: 'ملاحظاتي', titleFr: 'Mes observations', cols: ['Objet · الشيء', 'Résultat · النتيجة'], rows: [] });
@@ -495,7 +495,7 @@
       });
       // boîte de sucres
       const box = KM.sugarBox(); box.add(api.proxy(0.32, 0.35, 0.15));
-      const bl = api.labelSprite('قطع السكر · Sucres'); bl.scale.set(0.8, 0.25, 1); bl.position.y = 0.55; box.add(bl);
+      const bl = api.labelSprite('قطع السكر · Sucres'); bl.scale.set(0.8, 0.16, 1); bl.position.y = 0.42; box.add(bl);
       api.shadows(box); box.position.copy(api.at(P ? [-1.1, 1.35] : [-1.9, 1.0])); api.tool(box, 'cube');
       const powder = api.productJar(0xffffff, 'سكر مسحوق', 'POUDRE'); powder.position.copy(api.at(P ? [0, 1.5] : [-0.8, 1.45])); api.tool(powder, 'powder');
       const sp = api.spoon(); sp.position.copy(api.at(P ? [1.1, 1.4] : [1.9, 1.0])); sp.rotation.y = -0.5; api.tool(sp, 'spoon');
@@ -663,7 +663,7 @@
       jar.add(inner);
       jar.add(api.proxy(JR + 0.1, JH, JH / 2));
       jar.position.copy(api.at(P ? [1.15, 1.35] : [1.5, 0.7]));
-      api.tool(jar, 'jar', { lift: 0.95 });
+      api.tool(jar, 'jar', { lift: 0.95, scale: 1 });
       s.jar = jar; s.inner = inner; s.JH = JH;
 
       // Briquet long

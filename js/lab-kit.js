@@ -224,6 +224,10 @@
       // Un outil que l'élève peut prendre
       tool(obj, id, opts) {
         obj.userData.kit = Object.assign({ id, draggable: true, lift: 0.45 }, opts || {});
+        // objets à manipuler plus grands, comme dans la plantation
+        const sc = obj.userData.kit.scale != null ? obj.userData.kit.scale : (K.def.toolScale != null ? K.def.toolScale : 1.45);
+        if (sc !== 1) obj.scale.multiplyScalar(sc);
+        obj.userData.baseScale = obj.scale.x;
         obj.userData.home = obj.position.clone();
         obj.userData.homeRot = obj.rotation.clone();
         K.items.push(obj); K.root.add(obj); return obj;
@@ -375,7 +379,7 @@
     gsap.to(o.position, { x: h.x, y: h.y, z: h.z, duration: 0.45, ease: 'power2.out' });
     if (r) gsap.to(o.rotation, { x: r.x, y: r.y, z: r.z, duration: 0.45 });
   }
-  function bounce(o) { gsap.fromTo(o.scale, { x: 1.15, y: 1.15, z: 1.15 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'elastic.out(1,0.4)' }); }
+  function bounce(o) { const b = o.userData.baseScale || (o.userData.baseScale = o.scale.x); gsap.fromTo(o.scale, { x: b * 1.15, y: b * 1.15, z: b * 1.15 }, { x: b, y: b, z: b, duration: 0.5, ease: 'elastic.out(1,0.4)' }); }
   function wobble(o) { gsap.fromTo(o.rotation, { z: o.rotation.z + 0.12 }, { z: o.rotation.z, duration: 0.6, ease: 'elastic.out(1,0.3)' }); }
 
   /* ------------------------------------------------------------------ */
@@ -417,6 +421,16 @@
     }
   }
 
+  // Rapproche les objets les uns des autres (scène plus dense, caméra plus proche)
+  function compact(f) {
+    if (f === 1) return;
+    K.items.forEach(o => {
+      if (o.parent !== K.root) return;
+      o.position.x *= f; o.position.z = 0.2 + (o.position.z - 0.2) * f;
+      if (o.userData.home) { o.userData.home.x = o.position.x; o.userData.home.z = o.position.z; }
+    });
+  }
+
   function fitCamera() {
     const { camera, controls, container } = K.ctx;
     const aspect = (container.clientWidth || 1) / (container.clientHeight || 1);
@@ -437,13 +451,17 @@
     if (box.isEmpty()) return;
     const corners = [];
     [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
-    const dir = camera.position.clone().sub(controls.target);
-    for (let i = 0; i < 20; i++) {
-      camera.updateMatrixWorld();
-      const ok = corners.every(c => { const v = c.clone().project(camera); return Math.abs(v.x) < 0.9 && v.y < 0.8 && v.y > -0.72; });
+    // vise le centre des objets et part de très près, puis recule juste assez
+    const ctr = box.getCenter(new THREE.Vector3());
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    controls.target.set(ctr.x, TABLE_Y + 0.25, ctr.z);
+    let d = 2;
+    for (let i = 0; i < 60; i++) {
+      camera.position.copy(controls.target).addScaledVector(dir, d);
+      camera.lookAt(controls.target); camera.updateMatrixWorld();
+      const ok = corners.every(c => { const v = c.clone().project(camera); return Math.abs(v.x) < 0.94 && v.y < 0.78 && v.y > -0.8; });
       if (ok) break;
-      dir.multiplyScalar(1.07);
-      camera.position.copy(controls.target).add(dir);
+      d *= 1.04;
     }
     controls.update();
   }
@@ -458,7 +476,7 @@
     const c = ctx.container;
     K = {
       ctx, def, expId, step: 0, items: [], tweens: [], busy: false, table: null,
-      portrait: (c.clientWidth || 1) / (c.clientHeight || 1) < 0.95,
+      portrait: (c.clientWidth || 1) / (c.clientHeight || 1) < 1.3,
       ray: new THREE.Raycaster(), ptr: new THREE.Vector2(), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), tmp: new THREE.Vector3()
     };
     K.root = new THREE.Group(); K.root.name = 'kit-' + expId; ctx.scene.add(K.root);
@@ -472,6 +490,7 @@
     K.ring.rotation.x = Math.PI / 2; K.ring.visible = false; K.root.add(K.ring);
 
     def.build(api());
+    compact(def.compact != null ? def.compact : 0.8);
     fitCamera();
     const ctl = ctx.controls;
     ctl.enablePan = false; ctl.minDistance = 3; ctl.maxDistance = 14;

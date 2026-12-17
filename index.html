@@ -273,6 +273,16 @@
     .cell-no { color: rgba(255,255,255,.25); }
     .teacher-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .72rem; color: var(--text-muted); }
 
+    .cycles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 100%; max-width: 960px; }
+    .cycle-card { background: var(--bg); color: #0f172a; border-radius: 22px; padding: 26px 16px 22px; text-align: center; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.3); transition: transform .25s, box-shadow .25s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cycle-card:hover, .cycle-card:focus { transform: translateY(-5px); box-shadow: 0 18px 40px rgba(0,0,0,.4); outline: none; }
+    .cy-icon { font-size: 3.2rem; }
+    .cy-ar { font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1.15rem; }
+    .cy-fr { font-weight: 800; font-size: 1.6rem; }
+    .cy-sub { font-size: .85rem; opacity: .8; }
+    .cy-tag { margin-top: 6px; background: rgba(255,255,255,.75); border-radius: 999px; padding: 3px 12px; font-size: .75rem; font-weight: 700; }
+    .cy-tag.soon { background: rgba(15,23,42,.15); }
+    @media (max-width: 640px) { .cycles-grid { grid-template-columns: 1fr; gap: 12px; } .cycle-card { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 14px; gap: 4px 10px; } .cy-icon { font-size: 2.2rem; } .cy-fr { font-size: 1.25rem; } }
     .exp3d-strip { width: 100%; max-width: 1000px; margin: 18px auto 0; }
     .exp3d-strip h3 { font-size: .95rem; margin-bottom: 10px; color: var(--accent-cyan); }
     .exp3d-strip h3 span { font-family: 'Cairo', sans-serif; }
@@ -376,8 +386,25 @@
     </div>
   </main>
 
-  <main id="levels-view" class="view">
+  <main id="cycles-view" class="view">
     <button class="back-btn" onclick="switchView('home-view')">← Retour</button>
+    <h2 class="section-title">اختر سلكك · Choisis ton cycle</h2>
+    <p class="section-subtitle">Programme scolaire marocain</p>
+    <div class="cycles-grid">
+      <div class="cycle-card" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#bbf7d0,#22c55e)" onclick="switchView('levels-view')" onkeydown="if(event.key==='Enter')switchView('levels-view')">
+        <div class="cy-icon">🌱</div><div class="cy-ar" dir="rtl">التعليم الابتدائي</div><div class="cy-fr">Primaire</div><div class="cy-sub">6 niveaux · 1AP → 6AP</div><div class="cy-tag">6 expériences 3D</div>
+      </div>
+      <div class="cycle-card" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#bfdbfe,#3b82f6)" onclick="loadExperiencesByLevel('Collège')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('Collège')">
+        <div class="cy-icon">🧪</div><div class="cy-ar" dir="rtl">التعليم الثانوي الإعدادي</div><div class="cy-fr">Collège</div><div class="cy-sub">1AC → 3AC</div><div class="cy-tag soon">Prototype</div>
+      </div>
+      <div class="cycle-card" role="button" tabindex="0" style="--bg:linear-gradient(160deg,#e9d5ff,#a855f7)" onclick="loadExperiencesByLevel('Lycée')" onkeydown="if(event.key==='Enter')loadExperiencesByLevel('Lycée')">
+        <div class="cy-icon">⚛️</div><div class="cy-ar" dir="rtl">التعليم الثانوي التأهيلي</div><div class="cy-fr">Lycée</div><div class="cy-sub">Tronc commun → 2Bac</div><div class="cy-tag soon">Prototype</div>
+      </div>
+    </div>
+  </main>
+
+  <main id="levels-view" class="view">
+    <button class="back-btn" onclick="switchView('cycles-view')">← Retour aux cycles</button>
     <h2 class="section-title">اختر مستواك · Choisis ton niveau</h2>
     <p class="section-subtitle">Enseignement primaire – Programme marocain d'éveil scientifique (النشاط العلمي)</p>
     <div class="levels-grid" id="primary-levels-grid"></div>
@@ -385,18 +412,10 @@
       <h3>🧪 <span dir="rtl">التجارب ثلاثية الأبعاد</span> · Les expériences 3D à faire</h3>
       <div class="exp3d-list" id="exp3d-list"></div>
     </div>
-
-    <div class="other-cycles">
-      <h3>Autres cycles (prototype)</h3>
-      <div class="grid-container">
-        <div class="card-item" onclick="loadExperiencesByLevel('Collège')"><div class="card-icon">🧪</div><h3>Collège (1AC à 3AC)</h3><p>États de l'eau, pH, ADN...</p></div>
-        <div class="card-item" onclick="loadExperiencesByLevel('Lycée')"><div class="card-icon">⚛️</div><h3>Lycée (Tronc Commun à 2Bac)</h3><p>Pile, Photosynthèse, Titrage...</p></div>
-      </div>
-    </div>
   </main>
 
   <main id="exp-list-view" class="view">
-    <button class="back-btn" onclick="switchView('levels-view')">← Retour aux niveaux</button>
+    <button class="back-btn" onclick="switchView(primaryLevels.some(l => l.key === currentLevelKey) ? 'levels-view' : 'cycles-view')">← Retour aux niveaux</button>
     <h2 class="section-title" id="exp-list-title">Expériences</h2>
     <p class="section-subtitle">Choisis ton atelier</p>
     <div class="grid-container" id="exp-list-grid"></div>
@@ -433,14 +452,14 @@
   </main>
 
   <main id="progress-view" class="view">
-    <button class="back-btn" onclick="switchView('levels-view')">← Retour aux niveaux</button>
+    <button class="back-btn" onclick="switchView('cycles-view')">← Retour aux niveaux</button>
     <h2 class="section-title">Mes expériences · <span dir="rtl">تجاربي</span></h2>
     <p class="section-subtitle">Les expériences que tu as réussies, niveau par niveau</p>
     <div id="progress-content" class="progress-content"></div>
   </main>
 
   <main id="teacher-view" class="view">
-    <button class="back-btn" onclick="switchView('levels-view')">← Retour</button>
+    <button class="back-btn" onclick="switchView('cycles-view')">← Retour</button>
     <h2 class="section-title">Tableau de bord enseignant</h2>
     <p class="section-subtitle">Qui a terminé quelle expérience (✓ = réussie)</p>
     <div id="teacher-content" class="teacher-content"></div>
@@ -648,7 +667,7 @@
         alert("Accès restreint ! Connecte-toi avec ton Code Massar pour entrer.");
         openModal('register-modal');
       } else {
-        switchView('levels-view');
+        switchView('cycles-view');
       }
     }
 
@@ -701,7 +720,7 @@
       formError('avatar-error', '');
       updateHeaderAuth();
       showToast('Bienvenue ' + currentUser.name + ' 👋');
-      switchView('levels-view');
+      switchView('cycles-view');
     }
 
     function setUserFromProfile(prof) {
@@ -733,7 +752,7 @@
       closeModal('login-modal');
       updateHeaderAuth();
       showToast('Connexion réussie · مرحبا ' + currentUser.name);
-      switchView('levels-view');
+      switchView('cycles-view');
     }
 
     function updateHeaderAuth() {
