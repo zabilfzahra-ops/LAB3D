@@ -48,7 +48,7 @@ create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
   select coalesce(lower(auth.jwt() ->> 'email') = (select lower(email) from public.app_admin), false)
      and exists (select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) m
-                 where m ->> 'method' in ('otp', 'magiclink'));
+                 where m ->> 'method' in ('password', 'otp', 'magiclink'));
 $$;
 grant execute on function public.is_admin() to authenticated;
 
