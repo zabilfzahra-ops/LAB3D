@@ -42,13 +42,13 @@ insert into public.app_admin (email) values ('zabilfzahra@gmail.com') on conflic
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check check (role in ('eleve', 'enseignant', 'admin'));
 
--- Est-ce un administrateur ? Il faut l'e-mail administrateur ET une connexion
--- faite avec le code (ou le lien) reçu par e-mail : un mot de passe ne suffit jamais.
+-- Est-ce un administrateur ? Il faut être connecté avec l'e-mail administrateur
+-- (e-mail + mot de passe ; aucun autre e-mail n'est accepté).
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
   select coalesce(lower(auth.jwt() ->> 'email') = (select lower(email) from public.app_admin), false)
      and exists (select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) m
-                 where m ->> 'method' in ('otp', 'magiclink'));
+                 where m ->> 'method' in ('password', 'otp', 'magiclink'));
 $$;
 grant execute on function public.is_admin() to authenticated;
 

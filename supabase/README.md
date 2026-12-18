@@ -54,10 +54,10 @@ update public.profiles set role = 'enseignant' where massar = 'PROF01';
 L'administrateur voit le nombre d'élèves inscrits, les inscriptions par niveau, la progression de chaque élève, et peut changer un niveau ou donner le rôle enseignant.
 
 - L'e‑mail administrateur est enregistré dans `schema.sql` (table `app_admin`, une seule ligne possible). Pour le changer : `update public.app_admin set email = 'autre@exemple.com';`
-- Connexion : **Se connecter → 🛡️ Espace administrateur**, entrer l'e‑mail, puis le **code reçu par e‑mail** (ou cliquer sur le lien de l'e‑mail). Un nouveau code est demandé à chaque connexion. Il n'y a pas de mot de passe : même quelqu'un qui connaît l'e‑mail ne peut pas entrer sans accès à la boîte mail.
-- Pour recevoir un **code à 6 chiffres** : **Authentication → Email Templates**, dans les modèles **Magic Link** et **Confirm signup**, ajoute la ligne `Ton code : {{ .Token }}`.
-- Pour que le **lien** de l'e‑mail ouvre le site : **Authentication → URL Configuration → Site URL** = l'adresse Netlify du site (par ex. `https://labo3d.netlify.app`).
-- Le service d'e‑mail gratuit de Supabase envoie peu d'e‑mails par heure. Si le code n'arrive pas, attends quelques minutes ou branche ton propre service d'e‑mail (**Authentication → Emails → SMTP Settings**).
+- Connexion : **Se connecter → 🛡️ Espace administrateur**, puis l'e‑mail administrateur et son **mot de passe**. Aucun e‑mail n'est envoyé, et tout autre e‑mail est refusé.
+- **Première fois** : entre l'e‑mail administrateur, choisis un mot de passe (6 caractères minimum), puis clique **Créer mon mot de passe**. Fais‑le dès la mise en ligne. Ensuite, utilise toujours **Se connecter**.
+- Il faut que **Confirm email** soit désactivé (étape 3).
+- Si le site dit que le compte existe déjà mais que tu n'as pas de mot de passe : **Authentication → Users**, supprime la ligne de l'e‑mail administrateur, puis refais « Créer mon mot de passe ».
 
 ## Niveau de l'élève
 
