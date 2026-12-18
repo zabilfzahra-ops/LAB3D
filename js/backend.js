@@ -38,7 +38,7 @@
     if (error) throw error;
     profile = data;
     if (profile) {
-      // administrateur : vérifié par le serveur (bon e-mail + connexion par code reçu par e-mail)
+      // administrateur : vérifié par le serveur (connecté avec l'e-mail administrateur)
       const r = await client.rpc('is_admin');
       profile.is_admin = !r.error && r.data === true;
     }
@@ -73,18 +73,30 @@
       return await loadProfile();
     },
 
-    // Administrateur : un seul e-mail, connexion par code envoyé par e-mail (pas de mot de passe)
-    async adminSendCode(email) {
-      email = String(email || '').trim().toLowerCase();
+    // Administrateur : un seul e-mail autorisé + mot de passe (aucun e-mail envoyé)
+    async adminCheckEmail(email) {
       const ok = await client.rpc('admin_email_ok', { p_email: email });
       if (ok.error) throw new Error(frError(ok.error));
       if (ok.data !== true) throw new Error("Cet e-mail n'est pas l'e-mail administrateur.");
-      const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
-      if (error) throw new Error(/rate limit|security purposes/i.test(error.message) ? 'Trop de demandes : attends quelques minutes avant de redemander un code.' : frError(error));
     },
-    async adminVerify(email, code) {
-      const { error } = await client.auth.verifyOtp({ email: String(email).trim().toLowerCase(), token: String(code).trim(), type: 'email' });
-      if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'Code incorrect ou expiré. Redemande un code.' : frError(error));
+    async adminLogin(email, password) {
+      email = String(email || '').trim().toLowerCase();
+      await this.adminCheckEmail(email);
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw new Error(/Invalid login credentials/i.test(error.message) ? 'E-mail ou mot de passe incorrect. Première fois ? Clique sur « Créer mon mot de passe ».' : frError(error));
+      const prof = await loadProfile();
+      if (!prof || !prof.is_admin) { await client.auth.signOut(); profile = null; throw new Error("Ce compte n'est pas administrateur."); }
+      return prof;
+    },
+    // Première fois seulement : crée le compte administrateur avec un mot de passe.
+    async adminCreate(email, password) {
+      email = String(email || '').trim().toLowerCase();
+      await this.adminCheckEmail(email);
+      const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: 'Administrateur' } } });
+      if (error) throw new Error(/already registered|already exists/i.test(error.message) ? 'Le mot de passe administrateur existe déjà : connecte-toi avec.' : frError(error));
+      if (!data.session || (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)) {
+        throw new Error('Le compte administrateur existe déjà ou la confirmation d’e-mail est encore activée dans Supabase.');
+      }
       const prof = await loadProfile();
       if (!prof || !prof.is_admin) { await client.auth.signOut(); profile = null; throw new Error("Ce compte n'est pas administrateur."); }
       return prof;

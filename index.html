@@ -616,18 +616,15 @@
           <p class="auth-switch">Pas encore de compte ? <a onclick="showAuth('register')">Créer un compte →</a></p>
           <p class="auth-switch"><a onclick="switchView('home-view')">← Retour à l’accueil</a> · <a onclick="showAuth('admin')">🛡️ Espace administrateur</a></p>
         </div>
-        <!-- Administrateur : e-mail + code de vérification -->
+        <!-- Administrateur : e-mail autorisé + mot de passe -->
         <div class="auth-form" id="admin-form">
           <div class="auth-hat">🛡️</div>
           <h2>Espace administrateur</h2>
-          <p class="auth-sub">Connexion réservée à l’e‑mail administrateur. Un code de vérification est envoyé à cet e‑mail à chaque connexion.</p>
-          <label class="field"><span class="fi">✉️</span><input type="email" id="admin-email" placeholder="E‑mail administrateur" autocomplete="email"></label>
-          <button class="auth-btn" id="admin-send-btn" onclick="adminSendCode()">Recevoir le code par e‑mail</button>
-          <div id="admin-code-step" style="display:none; flex-direction:column; gap:12px">
-            <p class="auth-sub" id="admin-sent-msg"></p>
-            <label class="field"><span class="fi">🔢</span><input type="text" id="admin-code" inputmode="numeric" maxlength="10" placeholder="Code reçu par e‑mail" autocomplete="one-time-code" onkeydown="if(event.key==='Enter')adminVerify()"></label>
-            <button class="auth-btn" id="admin-verify-btn" onclick="adminVerify()">Vérifier et entrer</button>
-          </div>
+          <p class="auth-sub">Connexion réservée à l’e‑mail administrateur, avec son mot de passe. Aucun autre e‑mail n’est accepté.</p>
+          <label class="field"><span class="fi">✉️</span><input type="email" id="admin-email" placeholder="E‑mail administrateur" autocomplete="username"></label>
+          <label class="field"><span class="fi">🔒</span><input type="password" id="admin-pass" placeholder="Mot de passe" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()"><button type="button" class="feye" onclick="togglePass('admin-pass', this)" aria-label="Afficher le mot de passe">👁</button></label>
+          <button class="auth-btn" id="admin-login-btn" onclick="adminLogin()">Se connecter</button>
+          <p class="auth-switch">Première fois ? <a onclick="adminCreate()">Créer mon mot de passe</a></p>
           <div class="form-error" id="admin-error"></div>
           <p class="auth-switch"><a onclick="showAuth('login')">← Connexion élève / enseignant</a></p>
         </div>
@@ -1124,38 +1121,31 @@
     }
 
     /* ---------- Administrateur ---------- */
-    async function adminSendCode() {
+    function adminFields() {
       const email = document.getElementById('admin-email').value.trim();
-      if (!Backend.enabled) { formError('admin-error', "L’espace administrateur a besoin du serveur Supabase (voir le guide d’installation)."); return; }
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { formError('admin-error', 'Entre une adresse e‑mail valide.'); return; }
-      const btn = document.getElementById('admin-send-btn');
-      btn.disabled = true; btn.textContent = 'Envoi…';
-      try {
-        await Backend.adminSendCode(email);
-        formError('admin-error', '');
-        document.getElementById('admin-sent-msg').textContent = `📩 Un e‑mail a été envoyé à ${email}. Entre le code reçu (ou clique sur le lien de l’e‑mail).`;
-        document.getElementById('admin-code-step').style.display = 'flex';
-        btn.textContent = 'Renvoyer le code';
-        document.getElementById('admin-code').focus();
-      } catch (e) { formError('admin-error', e.message); btn.textContent = 'Recevoir le code par e‑mail'; }
-      btn.disabled = false;
+      const pass = document.getElementById('admin-pass').value;
+      if (!Backend.enabled) { formError('admin-error', "L’espace administrateur a besoin du serveur Supabase (voir le guide d’installation)."); return null; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { formError('admin-error', 'Entre une adresse e‑mail valide.'); return null; }
+      if (pass.length < 6) { formError('admin-error', 'Le mot de passe doit avoir au moins 6 caractères.'); return null; }
+      return { email, pass };
     }
-    async function adminVerify() {
-      const email = document.getElementById('admin-email').value.trim();
-      const code = document.getElementById('admin-code').value.trim();
-      if (!code) { formError('admin-error', 'Entre le code reçu par e‑mail.'); return; }
-      const btn = document.getElementById('admin-verify-btn');
+    async function adminEnter(action) {
+      const f = adminFields(); if (!f) return;
+      const btn = document.getElementById('admin-login-btn');
       btn.disabled = true;
       try {
-        const prof = await Backend.adminVerify(email, code);
+        const prof = await action(f.email, f.pass);
         setUserFromProfile(prof);
         formError('admin-error', '');
+        document.getElementById('admin-pass').value = '';
         updateHeaderAuth();
         showToast('🛡️ Connexion administrateur');
         switchView('admin-view');
       } catch (e) { formError('admin-error', e.message); }
       btn.disabled = false;
     }
+    function adminLogin() { return adminEnter((e, p) => Backend.adminLogin(e, p)); }
+    function adminCreate() { return adminEnter((e, p) => Backend.adminCreate(e, p)); }
     let adminData = null;
     async function renderAdminView(useCache) {
       const box = document.getElementById('admin-content');
