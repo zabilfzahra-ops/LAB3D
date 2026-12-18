@@ -157,3 +157,10 @@ begin
   update public.profiles set role = p_role where id = p_user and role <> 'admin';
 end; $$;
 grant execute on function public.set_user_role(uuid, text) to authenticated;
+
+-- Droits d'accès aux tables pour les comptes connectés
+-- (les nouveaux projets Supabase ne les donnent plus tout seuls ;
+--  les règles RLS ci-dessus limitent toujours qui voit quoi)
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.experiment_progress to authenticated;
